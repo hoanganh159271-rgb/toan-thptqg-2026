@@ -3,6 +3,7 @@
   const D = window.POLYMER_DATA,
     G = window.POLYMER_GUIDES,
     K = window.POLYMER_KNOWLEDGE,
+    L = window.POLYMER_STUDIO,
     V = window.POLYMER_VISUALS,
     esc = V.escape;
   const main = document.getElementById("main");
@@ -20,6 +21,7 @@
       bookmarks: [],
       history: [],
       quiz: null,
+      studio: L.normalize(),
     };
   }
   function load() {
@@ -33,6 +35,7 @@
   function normalize(s) {
     if (!s || s.version !== 1) return initial();
     const out = initial();
+    out.studio = L.normalize(s.studio);
     out.done = Array.isArray(s.done)
       ? s.done.filter((id) => lessons.has(id))
       : [];
@@ -212,6 +215,7 @@
       '</strong><span>Câu luyện tập<br>có giải thích</span></div><div class="metric"><strong>2</strong><span>Video bài giảng<br>theo từng phần</span></div><div class="metric"><strong>' +
       mastered +
       "</strong><span>Câu đã làm đúng<br>trong lần gần nhất</span></div></div>" +
+      L.banner() +
       K.banner() +
       '<div class="section-heading"><h2>Học từ gốc, nhớ có hệ thống</h2><a class="button text" href="#learn">Xem 8 bài học</a></div><div class="grid three">' +
       D.lessons.slice(0, 3).map(lessonCard).join("") +
@@ -317,6 +321,7 @@
         )
         .join("") +
       "</dl></details>" +
+      L.lessonActivity(id) +
       button("Bảng tính chất & kiến thức làm bài", "#essentials") +
       "</section>"
     );
@@ -449,7 +454,7 @@
       "</button>" +
       (next
         ? button("Bài tiếp theo", "#learn/" + next.id)
-        : button("Làm một đề ngắn", "#test")) +
+        : button("Kiểm tra 45 phút", "#test")) +
       "</div>" +
       '<div class="section-heading"><h2>Thử ngay phần vừa học</h2>' +
       button("Luyện theo chủ đề", "#practice?topic=" + l.id) +
@@ -1367,7 +1372,7 @@
       '</div></div><div class="card"><div class="muted">Câu cần ôn hoặc đã lưu</div><div class="score">' +
       reviewIds().length +
       "</div></div></div>" +
-      '<div class="card" style="margin-top:24px"><h2>Sao lưu và chuyển thiết bị</h2><p>Nhập bản sao sẽ thay tiến độ hiện tại trên thiết bị này. Bạn có thể xuất bản hiện tại trước khi nhập.</p><div class="actions" style="margin-top:18px"><button class="button primary" data-action="export">Xuất tiến độ JSON</button><label class="button file-label">Nhập tiến độ JSON<input id="importProgress" type="file" accept=".json,application/json" hidden></label></div><p class="source-links">Bản sao gồm trạng thái bài học, đáp án đã nhập, câu đã lưu, lịch sử và bài kiểm tra đang làm.</p></div>' +
+      '<div class="card" style="margin-top:24px"><h2>Sao lưu và chuyển thiết bị</h2><p>Nhập bản sao sẽ thay tiến độ hiện tại trên thiết bị này. Bạn có thể xuất bản hiện tại trước khi nhập.</p><div class="actions" style="margin-top:18px"><button class="button primary" data-action="export">Xuất tiến độ JSON</button><label class="button file-label">Nhập tiến độ JSON<input id="importProgress" type="file" accept=".json,application/json" hidden></label></div><p class="source-links">Bản sao gồm trạng thái bài học, đáp án đã nhập, câu đã lưu, lịch sử, bài kiểm tra đang làm và tiến độ học tương tác.</p></div>' +
       '<div class="section-heading"><h2>Lịch sử kiểm tra</h2></div>' +
       historyHtml()
     );
@@ -1380,6 +1385,7 @@
     const allowed = [
       "home",
       "essentials",
+      "studio",
       "learn",
       "practice",
       "atlas",
@@ -1410,6 +1416,7 @@
     const pages = {
       home: home,
       essentials: () => K.render(params),
+      studio: () => L.render(params, store.studio, store.attempts, store.done),
       learn: () => learn(id),
       practice: () => practice(params),
       review: () => practice(params, true),
@@ -1433,6 +1440,7 @@
     const names = {
       home: "Không gian học tập",
       essentials: "Kiến thức làm bài",
+      studio: "Học tương tác",
       learn: "Bài học",
       practice: "Luyện tập",
       atlas: "Tra cứu polymer",
@@ -1446,6 +1454,7 @@
     document.title = names[page] + " · Polymer Hóa 12";
     status();
     V.mount(main);
+    L.mount(main, store.studio, save, store.attempts, store.done);
     if (page === "essentials" && params.get("section"))
       focusKnowledge(params.get("section"));
     if (page === "learn" && id && /^\d+$/.test(params.get("part") || "")) {

@@ -1,11 +1,14 @@
 /* Bộ nhớ đệm riêng cho website Hóa, gồm bài học và các trang tài liệu. */
 const PREFIX = "hoa-polymer-kntt-";
-const CACHE = PREFIX + "v5";
+const CACHE = PREFIX + "v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./assets/style.css",
+  "./assets/studio.css",
+  "./assets/studio.js",
+  "./data/studio.js",
   "./assets/fonts.css",
   "./assets/app.js",
   "./assets/knowledge.js",

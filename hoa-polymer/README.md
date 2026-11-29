@@ -1,6 +1,6 @@
 # Polymer · Hóa học 12 Kết nối tri thức
 
-Website học chương 4, gồm 8 bài học, 19 thẻ tra cứu polymer và 84 câu có minh họa, gợi ý, lời giải. Ngân hàng có 48 câu từ tài liệu người học cung cấp (trang 8–16) và 36 câu bổ sung, trong đó có thêm 12 câu điền số.
+Website học chương 4 với phần Học tương tác, gồm 8 bài học, 19 thẻ tra cứu polymer và 84 câu có minh họa, gợi ý, lời giải. Ngân hàng có 48 câu từ tài liệu người học cung cấp (trang 8–16) và 36 câu bổ sung, trong đó có thêm 12 câu điền số.
 
 - Mở trực tiếp index.html hoặc dùng GitHub Pages ở đường dẫn /hoa-polymer/.
 - Bài học và câu hỏi dùng được ngoại tuyến sau lần tải đầy đủ đầu tiên. Video YouTube cần Internet.
@@ -16,6 +16,14 @@ Website học chương 4, gồm 8 bài học, 19 thẻ tra cứu polymer và 84 
 - Mục “Kiến thức làm bài” xuất hiện ngay trên trang chủ và thanh điều hướng: 6 nhóm tính chất chung, 6 quy tắc phản ứng theo cấu tạo, 27 thẻ vật liệu, 10 dạng giải có ví dụ và bảng M₀.
 - Tra cứu 19 polymer nay có thêm tính chất vật lí, phản ứng quan trọng và liên kết áp dụng. Thẻ kiến thức tìm được theo tên không dấu hoặc tính chất.
 - Bài luyện từ một thẻ/dạng giải chỉ lấy các câu liên quan. Phần PMMA/PVAc giữ mạch khi thủy phân được đặt cạnh PET cắt mạch để phân biệt.
+
+Mục “Học tương tác” gồm:
+- 8 câu kiểm tra nền tảng và lộ trình gợi ý từ câu này cùng các câu luyện sai gần nhất. Kết quả nền tảng được tách khỏi điểm kiểm tra 45 phút.
+- Mô hình công thức cấu tạo cho 7 monomer vinyl, thay số đơn vị vẽ và nối mạch; đếm nguyên tử để tính M₀. So sánh 3 ví dụ trùng ngưng, nêu rõ quy ước bỏ qua nhóm đầu mạch.
+- 8 tình huống dự đoán cắt/giữ/tăng mạch, phản hồi theo cấu tạo và sơ đồ liên kết quy ước.
+- 7 công cụ thay số có kiểm tra dữ kiện, đơn vị, công thức, các bước giải và biểu đồ khối lượng khi phù hợp: n, hiệu suất xuôi/ngược, nhiều bước, cộng Br₂, cellulose, khí đến PVC, composite.
+- 18 ví dụ tự biên soạn (ngoài ngân hàng 84 câu): mở từng bước, chọn/nhập đáp án, phản hồi và dẫn về đúng mục bài giảng/video. Kết quả ví dụ và câu nền tảng được lưu, xuất/nhập cùng tiến độ.
+- Hoạt động tương ứng được dẫn ngay từ phần mục tiêu của từng bài học. Các mô hình liên kết là minh họa công thức/cấu trúc, không mô phỏng thí nghiệm hoặc cơ chế phản ứng.
 
 Các mốc video được đối chiếu từ chương và bản chép lời tự động của hai bài giảng được cung cấp. Phụ đề tự động có thể nhận sai tên chất. Công thức và lời giải được biên soạn từ tài liệu; phần nào dùng bài mẫu khác trong video có ghi chú ngay tại mục. Các điểm làm rõ so với bản tài liệu được ghi ngay tại câu tương ứng.
 

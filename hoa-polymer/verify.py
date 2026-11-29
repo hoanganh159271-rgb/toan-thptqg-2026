@@ -11,7 +11,7 @@ node = r"""
 const fs=require('fs'), vm=require('vm');
 const root=process.argv[1];
 const fake={innerHTML:'',textContent:'',style:{},dataset:{},lastChild:{textContent:''},
- classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return []}};
+ classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []}};
 const sandbox={window:{},Map,Set,URLSearchParams,Number,Date,Math,JSON,Array,Object,
  location:{hash:'',protocol:'file:'},navigator:{onLine:true},setTimeout,clearTimeout,setInterval,clearInterval,
  document:{getElementById(){return fake},querySelector(){return fake},querySelectorAll(){return []},
@@ -20,7 +20,7 @@ const sandbox={window:{},Map,Set,URLSearchParams,Number,Date,Math,JSON,Array,Obj
 sandbox.window=sandbox;
 sandbox.addEventListener=()=>{};
 vm.createContext(sandbox);
-for(const file of ['data/content.js','data/guides.js','data/essentials.js','assets/visuals.js','assets/knowledge.js']){
+for(const file of ['data/content.js','data/guides.js','data/essentials.js','data/studio.js','assets/visuals.js','assets/knowledge.js','assets/studio.js']){
  vm.runInContext(fs.readFileSync(root+'/'+file,'utf8'),sandbox);
 }
 let app=fs.readFileSync(root+'/assets/app.js','utf8');
@@ -140,8 +140,61 @@ const targeted=api.practice(new URLSearchParams({ids:'DC-1,TX-N3,missing'}));
 if((targeted.match(/data-question="/g)||[]).length!==2||!targeted.includes('q-DC-1')||!targeted.includes('q-TX-N3'))throw Error('Targeted practice');
 const keptFilters=targeted.includes('name="ids" value="DC-1,TX-N3,missing"');
 if(!keptFilters)throw Error('Targeted filter lost');
+const lab=sandbox.POLYMER_STUDIO, studio=sandbox.POLYMER_STUDIO_DATA;
+const blank=lab.normalize();
+if(Object.keys(blank.diagnostic).length||Object.keys(blank.examples).length)throw Error('New studio state');
+if(Object.keys(api.normalize({version:1}).studio.examples).length)throw Error('Old progress migration');
+const bad=lab.normalize({diagnostic:{start:99,make:'1',missing:0},examples:{'read-pvc':{answer:'0',revealed:999,checked:true},missing:{answer:'1'}}});
+if(Object.keys(bad.diagnostic).length||bad.examples['read-pvc'].revealed!==3||bad.examples.missing)throw Error('Import studio validation');
+const expectedExamples={
+ 'read-pvc':0,'fiber-sort':2,'s-name':1,'n-pvc':35000/62.5,'n-cell':Math.round(590000/162),
+ 'mass-n6':131-18,'mass-n66':116+146-36,'mass-pet':62+166-36,
+ 'yield-direct':2*.8,'yield-reverse':60/.75,'hydrolysis':16.2/162*180,
+ 'bromine':5.4/54*160,'pmma-salt':10/100*108,'chlorine':35.5/62.5*100,
+ 'multi':230/46/2*54*.5*.6,'gas-pvc':495800*.8/24.79/2*62.5*.5/1000,
+ 'composite':500*(1-.4),'application':0
+};
+for(const q of studio.examples){
+ if(Math.abs(q.answer-expectedExamples[q.id])>1e-8)throw Error('Wrong new example '+q.id);
+ if(!lab.checkExample(q,String(q.answer).replace('.',',')))throw Error('Example comma/correct '+q.id);
+ for(const bad of ['', ' ', 'abc', 'Infinity', '<script>', String(q.answer+1)])if(lab.checkExample(q,bad))throw Error('Bad example accepted '+q.id);
+ if(!sandbox.POLYMER_VISUALS.render(q.visual))throw Error('Missing studio example illustration '+q.id);
+ const html=lab.render(new URLSearchParams({station:'examples',example:q.id}),blank);
+ if(html.includes('class="lab-solution"><h4 tabindex="-1">Lời giải mở từng bước</h4><ol class="lab-steps"><li>'))throw Error('Coach revealed before click');
+ if(!html.includes(q.title)||!html.includes('data-example-feedback'))throw Error('Example not reachable '+q.id);
+}
+const results=[
+ ['degree',{polymer:'PVC',M:'35000'},560],['degree',{polymer:'CELL',M:'590000'},590000/162],
+ ['yield',{direction:'forward',mass:'40',H:'80'},32],['yield',{direction:'reverse',mass:'60',H:'75'},80],
+ ['multistep',{mass:'230',H1:'50',H2:'60'},40.5],['bromine',{polymer:'BUNA',mass:'5,4'},16],
+ ['bromine',{polymer:'ISOPRENE',mass:'6,8'},16],['hydrolysis',{mass:'16,2',H:'100'},18],
+ ['gas',{volume:'495,8',purity:'80',H:'50'},250],['composite',{mass:'500',percent:'40'},300],
+ ['composite',{mass:'500',percent:'0'},500],['composite',{mass:'500',percent:'100'},0]
+];
+for(const [mode,raw,want] of results){
+ const c=lab.compute(mode,raw);
+ if(!c.ok||Math.abs(c.result-want)>1e-7||c.steps.length!==3||!c.unit||!c.note)throw Error('Calculator '+mode+' '+JSON.stringify(c));
+ for(const [key,, , select] of lab.calcFields[mode].fields){
+  if(select)continue;
+  for(const bad of ['', '-1', 'NaN', '1e3', '1,2,3', 'Infinity'])if(lab.compute(mode,{...raw,[key]:bad}).ok)throw Error('Invalid calculator input '+mode+' '+key);
+  if(['H','H1','H2','purity','percent'].includes(key)&&lab.compute(mode,{...raw,[key]:'101'}).ok)throw Error('Percent overflow');
+ }
+}
+if(lab.compute('degree',{polymer:'PVC',M:'1'}).ok||lab.compute('degree',{polymer:'BS',M:'35000'}).ok||lab.compute('yield',{direction:'bad',mass:'40',H:'80'}).ok)throw Error('Invalid calculator model');
+for(const id of ['path','builder','reactions','calculator','examples']){
+ const html=lab.render(new URLSearchParams({station:id}),blank);
+ if(!html.includes('data-studio-root')||!html.includes('aria-current="page"'))throw Error('Studio route '+id);
+}
+const partial=lab.normalize({diagnostic:{react:0}});
+const recommendations=lab.plan(partial,{'CD-1':{lastCorrect:false}},[]);
+if(!recommendations.find(r=>r.lesson==='properties').diagWrong||!recommendations.some(r=>r.wrong===1))throw Error('Targeted study plan');
+const restoredStudio=api.normalize({version:1,studio:{diagnostic:{start:0},examples:{'n-pvc':{answer:'560',revealed:3,checked:true}}}}).studio;
+if(restoredStudio.diagnostic.start!==0||!lab.checkExample(studio.examples.find(q=>q.id==='n-pvc'),restoredStudio.examples['n-pvc'].answer))throw Error('Studio restore');
+if(!api.home().includes('href="#studio"'))throw Error('Studio not on homepage');
+for(const l of data.lessons)if(!api.learn(l.id).includes('class="lesson-activity"'))throw Error('Missing contextual activity');
 data.guides=sandbox.POLYMER_GUIDES;
 data.essentials=essentials;
+data.studio=studio;
 console.log(JSON.stringify(data));
 """
 result = subprocess.run(["node", "-e", node, str(ROOT)], check=True, capture_output=True, text=True)
@@ -151,6 +204,22 @@ assert len(questions) == 84
 assert Counter(q["source"] for q in questions.values()) == {"doc": 48, "extra": 36}
 assert Counter(q["type"] for q in questions.values()) == {"mc": 43, "tf": 10, "num": 29, "write": 2}
 assert len(data["lessons"]) == 8
+studio = data["studio"]
+assert len(studio["diagnostic"]) == 8
+assert len(studio["reactions"]) == 8
+assert len(studio["examples"]) == 18
+assert len(studio["vinyl"]) == 7
+assert len(studio["condensation"]) == 3
+for q in studio["diagnostic"]:
+    assert 0 <= q["answer"] < len(q["choices"]) and q["why"]
+for q in studio["examples"]:
+    assert len(q["steps"]) == 3 and q["hint"] and q["trap"]
+for q in studio["diagnostic"] + studio["examples"] + studio["reactions"]:
+    assert q["ref"][0] in data["guides"] and 0 <= q["ref"][1] < 4
+assert {r["id"]: r["kind"] for r in studio["reactions"]} == {
+    "pmma": "keep", "pet": "cut", "cell": "cut", "br": "keep", "sulfur": "link", "ps": "cut", "n6": "cut", "pvac": "keep"}
+for c in studio["condensation"]:
+    assert sum(c["masses"]) - c["water"] * 18 == c["mass"]
 knowledge = data["essentials"]
 assert len(knowledge["properties"]) == 6
 assert len(knowledge["reactions"]) == 6
@@ -276,6 +345,8 @@ for file in ROOT.rglob("*.html"):
 print("PASS 48 câu tài liệu + 36 câu bổ sung, đủ lời giải, minh họa và liên kết đúng mục.")
 print("PASS 19 cấu tạo/khối lượng mắt xích và 29 đáp án số được kiểm tra độc lập.")
 print("PASS 8 bài, 32 mục đủ giải thích, ví dụ từng bước, lỗi hay nhầm và câu tự thử.")
+print("PASS học tương tác: 7 monomer, 3 trùng ngưng, 8 phản ứng, 8 câu nền tảng, lộ trình và sao lưu.")
+print("PASS 18 ví dụ độc lập, gợi mở từng bước; 7 dạng tính, hiệu suất xuôi/ngược, đơn vị, dấu phẩy và dữ kiện biên.")
 print("PASS mục Kiến thức làm bài: 6 nhóm tính chất, 6 quy tắc phản ứng, 27 thẻ vật liệu và 10 dạng giải.")
 print("PASS tra cứu đủ 19 polymer có tính chất; tìm không dấu, liên kết và bộ lọc bài áp dụng.")
 print("PASS tỉ lệ thủy phân cellulose, cộng Br₂ và cân bằng khối lượng thủy phân PMMA/PVAc.")
