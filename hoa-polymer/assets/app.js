@@ -2,6 +2,7 @@
   "use strict";
   const D = window.POLYMER_DATA,
     G = window.POLYMER_GUIDES,
+    K = window.POLYMER_KNOWLEDGE,
     V = window.POLYMER_VISUALS,
     esc = V.escape;
   const main = document.getElementById("main");
@@ -199,10 +200,10 @@
     ).length;
     return (
       '<section class="home-hero"><div class="hero-copy"><div class="eyebrow">Hóa 12 · Kết nối tri thức</div><h1>Nhìn cấu trúc.<br><span>Hiểu polymer.</span></h1><p>Từ một mắt xích đến những vật liệu quanh ta. Học bằng sơ đồ, thử từng câu, hiểu vì sao đúng.</p><div class="actions">' +
+      button("Kiến thức cần nhớ", "#essentials", true) +
       button(
-        store.done.length ? "Tiếp tục học" : "Bắt đầu học",
+        store.done.length ? "Tiếp tục bài học" : "Học theo từng phần",
         "#learn/" + next.id,
-        true,
       ) +
       button("Luyện tập ngay", "#practice") +
       '</div></div><div class="hero-visual"><canvas data-hero role="img" aria-label="Minh họa một đoạn chuỗi carbon và các nguyên tử hydrogen"></canvas><div class="hero-element"><small>6</small><strong>C</strong><small>Carbon</small></div><span class="hero-caption">Từ phân tử nhỏ, thành mạch dài</span><div class="hero-formula">n CH₂=CH₂ &nbsp; ⟶ &nbsp; [–CH₂–CH₂–]ₙ</div></div></section>' +
@@ -211,6 +212,7 @@
       '</strong><span>Câu luyện tập<br>có giải thích</span></div><div class="metric"><strong>2</strong><span>Video bài giảng<br>theo từng phần</span></div><div class="metric"><strong>' +
       mastered +
       "</strong><span>Câu đã làm đúng<br>trong lần gần nhất</span></div></div>" +
+      K.banner() +
       '<div class="section-heading"><h2>Học từ gốc, nhớ có hệ thống</h2><a class="button text" href="#learn">Xem 8 bài học</a></div><div class="grid three">' +
       D.lessons.slice(0, 3).map(lessonCard).join("") +
       "</div>" +
@@ -218,7 +220,7 @@
       D.lessons.slice(3, 6).map(lessonCard).join("") +
       "</div>" +
       '<div class="section-heading"><h2>Chuẩn bị cho bài kiểm tra thường xuyên</h2></div><div class="card study-banner"><div><h3>45 phút · 14 câu trắc nghiệm + 6 câu điền số.</h3><p>Mỗi câu 0,5 điểm. Nộp bài để xem lời giải, sơ đồ và mở đúng mục kiến thức cần ôn.</p></div>' +
-      button("Vào kiểm tra nhanh", "#test") +
+      button("Vào kiểm tra thường xuyên", "#test") +
       "</div>" +
       '<div class="grid two" style="margin-top:18px"><a class="card" href="#sources"><h3>Tài liệu bạn đang học</h3><p>Đủ 9 trang đã gửi, câu hỏi có nhãn trang để đối chiếu với bản gốc.</p></a><a class="card" href="#review"><h3>Ôn đúng chỗ đang vướng</h3><p>' +
       reviewIds().length +
@@ -314,7 +316,9 @@
             "<dt>" + esc(name) + "</dt><dd>" + esc(meaning) + "</dd>",
         )
         .join("") +
-      "</dl></details></section>"
+      "</dl></details>" +
+      button("Bảng tính chất & kiến thức làm bài", "#essentials") +
+      "</section>"
     );
   }
   function guidedPart(id, index) {
@@ -368,12 +372,18 @@
     part?.scrollIntoView({ behavior: "instant", block: "start" });
     part?.querySelector("h2").focus({ preventScroll: true });
   }
+  function focusKnowledge(section) {
+    const target = document.getElementById("knowledge-" + section);
+    target?.scrollIntoView({ behavior: "instant", block: "start" });
+    target?.querySelector("h2,h3")?.focus({ preventScroll: true });
+  }
   function learn(id) {
     if (!id)
       return (
         heading(
           "Học chương Polymer",
           "Đi từ cấu tạo đến tính chất và ứng dụng. Các bài đã học được lưu ngay trên thiết bị.",
+          button("Bảng tính chất cần nhớ", "#essentials"),
         ) +
         '<div class="grid three">' +
         D.lessons.map(lessonCard).join("") +
@@ -557,6 +567,7 @@
         ? '<div class="trap"><strong>Chỗ dễ nhầm</strong>' + q.trap + "</div>"
         : "") +
       lessonLink(q) +
+      K.linkFor(q) +
       "</div>"
     );
   }
@@ -777,7 +788,13 @@
       );
     }
     return (
-      '<form id="practiceFilters" class="filterbar"><label>Chủ đề<select name="topic">' +
+      '<form id="practiceFilters" class="filterbar">' +
+      (params.has("ids")
+        ? '<input type="hidden" name="ids" value="' +
+          esc(params.get("ids")) +
+          '">'
+        : "") +
+      '<label>Chủ đề<select name="topic">' +
       option("", "Tất cả", "topic") +
       D.lessons.map((l) => option(l.id, l.title, "topic")).join("") +
       "</select></label>" +
@@ -804,10 +821,20 @@
   }
   function practice(params, review = false) {
     const ids = review ? new Set(reviewIds()) : null;
+    const targeted = params.has("ids")
+      ? new Set(
+          params
+            .get("ids")
+            .split(",")
+            .map((id) => id.trim())
+            .filter((id) => questions.has(id)),
+        )
+      : null;
     const search = (params.get("search") || "").toLocaleLowerCase("vi");
     const filtered = D.questions.filter(
       (q) =>
         (!ids || ids.has(q.id)) &&
+        (!targeted || targeted.has(q.id)) &&
         (!params.get("topic") || q.topic === params.get("topic")) &&
         (!params.get("source") || q.source === params.get("source")) &&
         (!params.get("type") || q.type === params.get("type")) &&
@@ -826,9 +853,17 @@
     const title = review ? "Câu cần ôn lại" : "Luyện từng câu, hiểu từng bước";
     const desc = review
       ? "Các câu có lần làm gần nhất chưa đúng và những câu bạn đã lưu. Làm đúng lại để cập nhật tiến độ."
-      : "48 câu từ tài liệu đã gửi và 24 câu bổ sung. Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
+      : targeted
+        ? "Các câu áp dụng cho mục tính chất hoặc cách giải bạn vừa chọn. Mở gợi ý, làm thử rồi đối chiếu lời giải."
+        : "48 câu từ tài liệu đã gửi và 36 câu bổ sung. Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
     return (
       heading(title, desc) +
+      (targeted
+        ? '<p class="knowledge-result">' +
+          button("Xem toàn bộ kho luyện tập", "#practice") +
+          button("Trở lại kiến thức làm bài", "#essentials") +
+          "</p>"
+        : "") +
       filters(params) +
       '<div class="results-line"><span>' +
       filtered.length +
@@ -869,7 +904,7 @@
     return (
       heading(
         "Bản đồ 19 polymer",
-        "Monomer, mắt xích, phương pháp và ứng dụng ở cùng một chỗ.",
+        "Monomer, mắt xích, tính chất, phản ứng và cách dùng kiến thức khi giải bài.",
       ) +
       '<form id="atlasFilters" class="filterbar"><label>Nhóm vật liệu<select name="group"><option value="">Tất cả</option>' +
       ["Chất dẻo", "Tơ", "Cao su", "Keo", "thiên nhiên"]
@@ -904,7 +939,9 @@
             (p.mass ? " · M₀ = " + String(p.mass).replace(".", ",") : "") +
             "</div><p>" +
             p.uses +
-            "</p></article>",
+            "</p>" +
+            K.materialSummary(p.id) +
+            "</article>",
         )
         .join("") +
       "</div>" +
@@ -1342,6 +1379,7 @@
       [page, id] = path.split("/");
     const allowed = [
       "home",
+      "essentials",
       "learn",
       "practice",
       "atlas",
@@ -1371,6 +1409,7 @@
     }
     const pages = {
       home: home,
+      essentials: () => K.render(params),
       learn: () => learn(id),
       practice: () => practice(params),
       review: () => practice(params, true),
@@ -1393,6 +1432,7 @@
       .forEach((a) => a.classList.toggle("active", a.hash === "#" + navPage));
     const names = {
       home: "Không gian học tập",
+      essentials: "Kiến thức làm bài",
       learn: "Bài học",
       practice: "Luyện tập",
       atlas: "Tra cứu polymer",
@@ -1406,6 +1446,8 @@
     document.title = names[page] + " · Polymer Hóa 12";
     status();
     V.mount(main);
+    if (page === "essentials" && params.get("section"))
+      focusKnowledge(params.get("section"));
     if (page === "learn" && id && /^\d+$/.test(params.get("part") || "")) {
       focusLessonPart(Number(params.get("part")));
     }
@@ -1543,6 +1585,7 @@
     if (action === "lesson-part") {
       focusLessonPart(id);
     }
+    if (action === "knowledge-section") focusKnowledge(id);
     if (action === "checkpoint") {
       const guide = G[id]?.parts[Number(b.dataset.part)]?.checkpoint;
       const chosen = Number(b.dataset.choice),
@@ -1617,19 +1660,32 @@
     }
   });
   main.addEventListener("submit", (event) => {
-    if (!["practiceFilters", "atlasFilters"].includes(event.target.id)) return;
+    if (
+      !["practiceFilters", "atlasFilters", "knowledgeFilters"].includes(
+        event.target.id,
+      )
+    )
+      return;
     event.preventDefault();
     const params = new URLSearchParams();
     for (const [key, value] of new FormData(event.target))
       if (String(value).trim()) params.set(key, String(value).trim());
     const page =
-      event.target.id === "atlasFilters" ? "atlas" : routeData().path;
+      event.target.id === "atlasFilters"
+        ? "atlas"
+        : event.target.id === "knowledgeFilters"
+          ? "essentials"
+          : routeData().path;
     const hash = page + (params.size ? "?" + params : "");
     if (location.hash === "#" + hash) render();
     else location.hash = hash;
   });
   main.addEventListener("change", (event) => {
-    if (event.target.matches("#practiceFilters select,#atlasFilters select")) {
+    if (
+      event.target.matches(
+        "#practiceFilters select,#atlasFilters select,#knowledgeFilters select",
+      )
+    ) {
       event.target.form.requestSubmit();
       return;
     }

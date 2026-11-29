@@ -114,6 +114,14 @@
         "Phản ứng cộng",
         "Hai Br gắn vào hai C của nối đôi. Chuỗi carbon vẫn liên tục trong mô hình này.",
       );
+    if (key === "side-ester")
+      return flow(
+        "PMMA: đổi nhóm thế, giữ mạch carbon",
+        "[–CH₂–C(CH₃)(COOCH₃)–]ₙ + nNaOH",
+        "[–CH₂–C(CH₃)(COONa)–]ₙ + nCH₃OH",
+        "Thủy phân ester ở nhóm thế",
+        "Nhóm COOCH₃ thành COONa và tạo methanol. Các liên kết C–C của mạch chính không bị cắt; n được giữ trong mô hình này.",
+      );
     if (key === "degree")
       return '<figure class="visual"><div class="visual-title">Từ mắt xích đến mạch dài</div><div class="polymer-chain" data-chain></div><div class="visual-controls"><label>Số mắt xích minh họa <input data-chain-count type="range" min="2" max="9" value="5"><output>5</output></label><span class="pill">n ≈ M / M₀</span></div><figcaption>Ô minh họa đại diện một mắt xích. Phân tử thực thường có số mắt xích lớn hơn nhiều.</figcaption></figure>';
     if (key === "crosslink")

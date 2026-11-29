@@ -20,14 +20,14 @@ const sandbox={window:{},Map,Set,URLSearchParams,Number,Date,Math,JSON,Array,Obj
 sandbox.window=sandbox;
 sandbox.addEventListener=()=>{};
 vm.createContext(sandbox);
-for(const file of ['data/content.js','data/guides.js','assets/visuals.js']){
+for(const file of ['data/content.js','data/guides.js','data/essentials.js','assets/visuals.js','assets/knowledge.js']){
  vm.runInContext(fs.readFileSync(root+'/'+file,'utf8'),sandbox);
 }
 let app=fs.readFileSync(root+'/assets/app.js','utf8');
 const end='  render();\n})();';
 if(!app.endsWith(end+'\n'))throw new Error('Update verifier hook after changing app entry.');
 app=app.slice(0,-(end.length+1))+
- 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,state:()=>store};})();';
+ 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,state:()=>store};})();';
 vm.runInContext(app,sandbox);
 const api=sandbox.testAPI, data=sandbox.POLYMER_DATA;
 for(const q of data.questions){
@@ -117,7 +117,31 @@ for(const l of data.lessons){
  }
 }
 if(new URL(api.embedUrl(data.videos[0].id)).searchParams.has('end'))throw Error('Full video cut short');
+const knowledge=sandbox.POLYMER_KNOWLEDGE, essentials=sandbox.POLYMER_ESSENTIALS;
+const knowledgeHtml=knowledge.render(new URLSearchParams());
+if((knowledgeHtml.match(/data-material="/g)||[]).length!==27)throw Error('Missing material properties');
+if(!api.home().includes('href="#essentials"'))throw Error('Missing home entry');
+if((api.atlas(new URLSearchParams()).match(/class="atlas-properties"/g)||[]).length!==19)throw Error('Atlas missing properties');
+for(const l of data.lessons)if(!api.learn(l.id).includes('href="#essentials"'))throw Error('Missing lesson entry');
+const pe=knowledge.selectMaterials(new URLSearchParams({search:'PE'}));
+if(pe.length!==1||pe[0].id!=='PE')throw Error('Exact polymer search');
+if(!knowledge.selectMaterials(new URLSearchParams({search:'nylon66'})).some(p=>p.id==='N66'))throw Error('Nylon aliases');
+if(!knowledge.selectMaterials(new URLSearchParams({search:'ben dau'})).some(p=>p.id==='BN'))throw Error('Accent-free property search');
+if(knowledge.selectMaterials(new URLSearchParams({material:'missing'})).length)throw Error('Unknown material');
+for(const m of essentials.materials){
+ if(!knowledge.selectMaterials(new URLSearchParams({material:m.id})).some(p=>p.id===m.id))throw Error('Material permalink');
+ for(const id of m.questions)if(!data.questions.some(q=>q.id===id))throw Error('Missing application exercise '+id);
+}
+for(const method of essentials.methods){
+ if(!sandbox.POLYMER_VISUALS.render(method.visual))throw Error('Method figure missing');
+ for(const id of method.questions)if(!data.questions.some(q=>q.id===id))throw Error('Method exercise missing');
+}
+const targeted=api.practice(new URLSearchParams({ids:'DC-1,TX-N3,missing'}));
+if((targeted.match(/data-question="/g)||[]).length!==2||!targeted.includes('q-DC-1')||!targeted.includes('q-TX-N3'))throw Error('Targeted practice');
+const keptFilters=targeted.includes('name="ids" value="DC-1,TX-N3,missing"');
+if(!keptFilters)throw Error('Targeted filter lost');
 data.guides=sandbox.POLYMER_GUIDES;
+data.essentials=essentials;
 console.log(JSON.stringify(data));
 """
 result = subprocess.run(["node", "-e", node, str(ROOT)], check=True, capture_output=True, text=True)
@@ -127,6 +151,22 @@ assert len(questions) == 84
 assert Counter(q["source"] for q in questions.values()) == {"doc": 48, "extra": 36}
 assert Counter(q["type"] for q in questions.values()) == {"mc": 43, "tf": 10, "num": 29, "write": 2}
 assert len(data["lessons"]) == 8
+knowledge = data["essentials"]
+assert len(knowledge["properties"]) == 6
+assert len(knowledge["reactions"]) == 6
+assert len(knowledge["materials"]) == 27
+assert len(knowledge["methods"]) == 10
+assert len({m["id"] for m in knowledge["materials"]}) == 27
+materials = {m["id"]: m for m in knowledge["materials"]}
+for p in data["polymers"]:
+    assert p["id"] in materials
+for material in knowledge["materials"]:
+    assert all(material[key] for key in ["physical", "chemical", "cue", "trap", "questions"])
+    assert material["ref"][0] in data["guides"] and 0 <= material["ref"][1] < 4
+for method in knowledge["methods"]:
+    assert len(method["steps"]) >= 3 and len(method["example"]["steps"]) >= 3
+reaction_kinds = {r["id"]: r["kind"] for r in knowledge["reactions"]}
+assert reaction_kinds == {"hydrolysis": "Cắt mạch", "backbone": "Cắt mạch", "side-ester": "Giữ nguyên mạch", "addition": "Giữ nguyên mạch", "crosslink": "Tăng mạch", "depolymerize": "Cắt mạch"}
 durations = {
     v["id"]: sum(int(part) * 60 ** i for i, part in enumerate(reversed(v["duration"].split(":"))))
     for v in data["videos"]
@@ -166,6 +206,15 @@ for polymer in data["polymers"]:
         formula = re.findall(r"([A-Z][a-z]?)([0-9]*)", polymer["formula"])
         mass = sum(atomic[element] * int(count or 1) for element, count in formula)
         assert mass == polymer["mass"], (polymer["id"], mass)
+
+# Kiểm tra riêng tỉ lệ mol và bảo toàn khối lượng của ví dụ tính chất mới.
+assert math.isclose(16.2 / 162 * 180, 18)
+assert math.isclose(5.4 / 54 * (2 * 80), 16)
+assert 100 + 40 == 108 + 32  # PMMA + NaOH -> polymer muối + CH3OH.
+assert 86 + 40 == 44 + 82  # PVAc + NaOH -> PVA + CH3COONa.
+assert math.isclose(10 / 100 * 40, 4)
+assert math.isclose(10 / 100 * 32, 3.2)
+assert math.isclose(10 + 4, 10.8 + 3.2)
 
 def number(id):
     return float(questions[id]["answer"])
@@ -227,6 +276,9 @@ for file in ROOT.rglob("*.html"):
 print("PASS 48 câu tài liệu + 36 câu bổ sung, đủ lời giải, minh họa và liên kết đúng mục.")
 print("PASS 19 cấu tạo/khối lượng mắt xích và 29 đáp án số được kiểm tra độc lập.")
 print("PASS 8 bài, 32 mục đủ giải thích, ví dụ từng bước, lỗi hay nhầm và câu tự thử.")
+print("PASS mục Kiến thức làm bài: 6 nhóm tính chất, 6 quy tắc phản ứng, 27 thẻ vật liệu và 10 dạng giải.")
+print("PASS tra cứu đủ 19 polymer có tính chất; tìm không dấu, liên kết và bộ lọc bài áp dụng.")
+print("PASS tỉ lệ thủy phân cellulose, cộng Br₂ và cân bằng khối lượng thủy phân PMMA/PVAc.")
 print("PASS 41 đoạn video cho 32 mục, đúng ID/mốc đầu/mốc cuối, có liên kết dự phòng, chỉ tải khi bấm.")
 print("PASS 100 lượt sinh đề: 45 phút, 14 MC + 6 số, đủ chủ đề và sáu dạng số; mỗi câu 0,5.")
 print("PASS điểm 19/20 = 9,5; hết 45 phút tự nộp một lần; khôi phục bài, không lộ lời giải, giữ điểm cũ.")

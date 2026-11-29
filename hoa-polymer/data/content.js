@@ -2776,7 +2776,7 @@ window.POLYMER_DATA = {
         },
         {
           title: "Giữ nguyên mạch",
-          text: "Nhóm chức hoặc nối đôi trên polymer phản ứng trong khi mạch chính vẫn liên tục. Khi phân loại, cần xét đúng mạch chính được theo dõi.",
+          text: "Nhóm thế hoặc nối đôi phản ứng trong khi mạch chính vẫn liên tục. Cộng Br₂ vào cao su, hoặc thủy phân ester ở nhóm thế của PVAc/PMMA, là các ví dụ giữ nguyên mạch. Cần xét vị trí liên kết, không chỉ tên phản ứng.",
           example:
             "Cộng bromine vào nối đôi của cao su buna có thể giữ nguyên mạch carbon.",
           visual: "retained",

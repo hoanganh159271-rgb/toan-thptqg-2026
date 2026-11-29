@@ -13,6 +13,9 @@ Website học chương 4, gồm 8 bài học, 19 thẻ tra cứu polymer và 84 
 - Chỉ tải trình phát khi bấm xem. Chuyển đoạn sẽ đóng trình phát trước, tránh nhiều video phát cùng lúc.
 - Cả 32 mục có giải thích bản chất, ví dụ giải từng bước, lỗi hay nhầm và câu tự thử có phản hồi. Mỗi bài có mục tiêu và từ khóa.
 - Mỗi câu luyện và lời giải sau kiểm tra dẫn về đúng mục kiến thức, không chỉ đầu bài.
+- Mục “Kiến thức làm bài” xuất hiện ngay trên trang chủ và thanh điều hướng: 6 nhóm tính chất chung, 6 quy tắc phản ứng theo cấu tạo, 27 thẻ vật liệu, 10 dạng giải có ví dụ và bảng M₀.
+- Tra cứu 19 polymer nay có thêm tính chất vật lí, phản ứng quan trọng và liên kết áp dụng. Thẻ kiến thức tìm được theo tên không dấu hoặc tính chất.
+- Bài luyện từ một thẻ/dạng giải chỉ lấy các câu liên quan. Phần PMMA/PVAc giữ mạch khi thủy phân được đặt cạnh PET cắt mạch để phân biệt.
 
 Các mốc video được đối chiếu từ chương và bản chép lời tự động của hai bài giảng được cung cấp. Phụ đề tự động có thể nhận sai tên chất. Công thức và lời giải được biên soạn từ tài liệu; phần nào dùng bài mẫu khác trong video có ghi chú ngay tại mục. Các điểm làm rõ so với bản tài liệu được ghi ngay tại câu tương ứng.
 

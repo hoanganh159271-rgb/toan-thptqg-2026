@@ -304,6 +304,7 @@ window.POLYMER_GUIDES = {
           "Một phản ứng vẫn có thể xảy ra trên polymer mà chuỗi nguyên tử của mạch chính không đứt.",
           "Ví dụ, Br₂ cộng vào C=C còn lại của cao su buna. Hai nguyên tử Br gắn thêm vào hai C của nối đôi.",
           "Sau cộng, liên kết giữa hai C đó vẫn tồn tại dưới dạng liên kết đơn và chuỗi carbon còn liên tục: phản ứng giữ nguyên mạch.",
+          "Poly(vinyl acetate) và PMMA còn có phản ứng thủy phân nhóm ester bên mạch với NaOH. Nhóm thế thay đổi nhưng mạch C–C chính vẫn liên tục.",
         ],
         worked: {
           prompt:
@@ -315,7 +316,7 @@ window.POLYMER_GUIDES = {
           ],
         },
         mistake:
-          "Giữ nguyên mạch không có nghĩa là công thức và tính chất không đổi. Các nhóm chức, nối đôi vẫn biến đổi.",
+          "Thủy phân chưa chắc làm cắt mạch. Ester ở nhóm thế như PMMA/PVAc có thể phản ứng mà vẫn giữ chuỗi C–C; ester nằm trên mạch chính như PET thì thủy phân làm cắt mạch.",
         checkpoint: {
           question:
             "Dấu hiệu quyết định phản ứng giữ nguyên mạch trong ví dụ cộng Br₂ là gì?",
@@ -549,6 +550,7 @@ window.POLYMER_GUIDES = {
           "Capron, nylon-6,6 và enang thuộc nhóm polyamide: tìm –CO–NH– trong mạch.",
           "Lapsan là PET, thuộc polyester: tìm –CO–O– trong mạch. Nitron hay olon là PAN: có nhóm CN bên mạch carbon.",
           "Khi đếm tơ tổng hợp, đối chiếu từng tên trong danh sách với các nhóm này. Không đếm các tên đồng nghĩa như hai chất nếu đề chỉ nêu một vật liệu.",
+          "Về tính chất: nylon-6,6 mềm, dai và ít thấm nước; capron dai, bền, chịu mài mòn; nitron giữ nhiệt tốt. Khi xét thủy phân, cần tìm đúng amide của nylon, không nhầm với CN của PAN.",
         ],
         worked: {
           prompt:
@@ -619,6 +621,7 @@ window.POLYMER_GUIDES = {
           "Buta-1,3-diene có hai nối đôi. Theo mô hình cộng 1,4, mạch tạo thành còn một nối đôi trong mỗi mắt xích.",
           "Isoprene có thêm nhóm CH₃; mắt xích là –CH₂–C(CH₃)=CH–CH₂–. Cao su thiên nhiên chủ yếu là dạng cis-polyisoprene.",
           "Tính đàn hồi mô tả khả năng phục hồi hình dạng. Đừng nhầm với tính dẻo, khi vật còn giữ biến dạng sau khi bỏ lực.",
+          "Cao su thiên nhiên chưa lưu hóa không tan trong nước nhưng tan được trong một số dung môi hữu cơ theo SGK. Khi đã lưu hóa tạo mạng, cần phân biệt với các mạch rời khi xét hòa tan.",
         ],
         worked: {
           prompt:
