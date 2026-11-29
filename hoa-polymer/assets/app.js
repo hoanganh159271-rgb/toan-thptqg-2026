@@ -12,7 +12,9 @@
   const KEY = "hoa_polymer_kntt_v1";
   let timer = null,
     toastTimer = null,
-    storageWarning = false;
+    storageWarning = false,
+    pendingRelease = null,
+    updateReloading = false;
   function initial() {
     return {
       version: 1,
@@ -203,7 +205,8 @@
     ).length;
     return (
       '<section class="home-hero"><div class="hero-copy"><div class="eyebrow">Hóa 12 · Kết nối tri thức</div><h1>Nhìn cấu trúc.<br><span>Hiểu polymer.</span></h1><p>Từ một mắt xích đến những vật liệu quanh ta. Học bằng sơ đồ, thử từng câu, hiểu vì sao đúng.</p><div class="actions">' +
-      button("Kiến thức cần nhớ", "#essentials", true) +
+      button("Học tương tác", "#studio", true) +
+      button("Kiến thức cần nhớ", "#essentials") +
       button(
         store.done.length ? "Tiếp tục bài học" : "Học theo từng phần",
         "#learn/" + next.id,
@@ -1469,6 +1472,7 @@
       };
       timer = setInterval(tick, 1000);
     }
+    applyPendingUpdate();
   }
   function replaceCard(q, quiz) {
     const el = document.getElementById("q-" + q.id);
@@ -1767,7 +1771,39 @@
   window.addEventListener("online", connection);
   window.addEventListener("offline", connection);
   connection();
-  if ("serviceWorker" in navigator && location.protocol !== "file:")
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  function isNewerRelease(next, current) {
+    const a = /^(\d{8})-(\d+)$/.exec(next || ""),
+      b = /^(\d{8})-(\d+)$/.exec(current || "");
+    return Boolean(a && b && (a[1] > b[1] || (a[1] === b[1] && Number(a[2]) > Number(b[2]))));
+  }
+  function applyPendingUpdate() {
+    if (!pendingRelease || updateReloading) return;
+    const banner = document.getElementById("courseUpdate");
+    if (store.quiz && !store.quiz.submitted) {
+      banner.hidden = false;
+      banner.textContent = "Có bản học mới. Web sẽ cập nhật sau khi bạn nộp bài; thời gian và đáp án đang làm được giữ nguyên.";
+      return;
+    }
+    if (!save()) {
+      banner.hidden = false;
+      banner.textContent = "Có bản học mới. Bạn hãy xuất tiến độ ở mục Tiến độ & sao lưu trước khi tải lại trang.";
+      return;
+    }
+    updateReloading = true;
+    location.reload();
+  }
+  function receiveRelease(data) {
+    if (data?.type !== "POLYMER_RELEASE" || !isNewerRelease(data.release, window.POLYMER_RELEASE)) return;
+    pendingRelease = data.release;
+    applyPendingUpdate();
+  }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.addEventListener("message", (event) => receiveRelease(event.data));
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      navigator.serviceWorker.controller?.postMessage({ type: "GET_POLYMER_RELEASE" });
+    });
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((registration) => registration.update()).catch(() => {});
+  }
   render();
 })();

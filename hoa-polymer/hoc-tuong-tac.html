@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c614e" />
+    <meta
+      name="description"
+      content="Học Polymer Hóa 12 Kết nối tri thức bằng mô hình mắt xích, phản ứng tương tác, 18 ví dụ dẫn dắt, 32 mục bài giảng, 84 câu luyện và đề 45 phút gồm 14 trắc nghiệm, 6 câu điền số."
+    />
+    <title>Học tương tác · Polymer Hóa 12</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <style>
+      #startup { max-width:720px; margin:70px auto; padding:28px; color:#183b34; font:16px/1.7 Arial,sans-serif; }
+      #startup h1 { font-size:28px; margin-bottom:16px; }
+      #startupRetry { padding:12px 18px; cursor:pointer; }
+      .course-update { padding:14px 24px; background:#e7f2ec; color:#183b34; font:16px/1.6 Arial,sans-serif; }
+    </style>
+    <script defer src="assets/start.js?v=20261129-7" data-start="studio"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Tới nội dung</a>
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="Polymer, trang chủ"
+        ><span class="brand-mark">P<span>•</span></span
+        ><span
+          >polymer<span class="brand-dot">.</span
+          ><small>Hóa học 12</small></span
+        ></a
+      >
+      <div class="course-label">
+        Kết nối tri thức<small>Chương 4 · Bài 12–14</small>
+      </div>
+      <nav aria-label="Điều hướng chính">
+        <a href="#home" data-nav="home"
+          ><span class="nav-symbol">⌂</span>Tổng quan</a
+        >
+        <a href="#studio" data-nav="studio"
+          ><span class="nav-symbol">✧</span>Học tương tác</a
+        >
+        <a href="#essentials" data-nav="essentials"
+          ><span class="nav-symbol">◎</span>Kiến thức làm bài</a
+        >
+        <a href="#learn" data-nav="learn"
+          ><span class="nav-symbol">▤</span>Bài học</a
+        >
+        <a href="#atlas" data-nav="atlas"
+          ><span class="nav-symbol">⬡</span>Tra cứu polymer</a
+        >
+        <a href="#practice" data-nav="practice"
+          ><span class="nav-symbol">✎</span>Luyện tập
+          <span class="nav-count">84</span></a
+        >
+        <a href="#test" data-nav="test"
+          ><span class="nav-symbol">◷</span>Kiểm tra thường xuyên</a
+        >
+        <a href="#review" data-nav="review"
+          ><span class="nav-symbol">↻</span>Câu cần ôn
+          <span id="reviewCount" class="nav-count">0</span></a
+        >
+        <a href="#sources" data-nav="sources"
+          ><span class="nav-symbol">▧</span>Video & tài liệu</a
+        >
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="progress-heading">
+          <span>Bài học đã hoàn thành</span><strong id="learnCount">0/8</strong>
+        </div>
+        <div class="progress-track"><span id="learnProgress"></span></div>
+        <a href="#settings" class="data-link">Tiến độ & sao lưu</a>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <a class="mobile-brand" href="#home">polymer<span>.</span></a>
+        <div class="breadcrumb" id="breadcrumb">Không gian học tập</div>
+        <div class="top-actions">
+          <span class="offline-state" id="connectionState"
+            ><span></span>Sẵn sàng học</span
+          >
+          <button
+            class="icon-button"
+            id="themeButton"
+            aria-label="Đổi chế độ sáng tối"
+            title="Đổi chế độ sáng tối"
+          >
+            ◐
+          </button>
+          <a class="avatar" href="#settings" aria-label="Xem tiến độ học tập"
+            >H<span>12</span></a
+          >
+        </div>
+      </header>
+      <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại">
+        <a href="#home">Tổng quan</a><a href="#studio">Học tương tác</a
+        ><a href="#essentials">Cần nhớ</a
+        ><a href="#learn">Bài học</a><a href="#atlas">Tra cứu</a
+        ><a href="#practice">Luyện tập</a><a href="#test">Kiểm tra 45p</a
+        ><a href="#review">Cần ôn</a><a href="#sources">Tài liệu</a>
+      </nav>
+      <div id="courseUpdate" class="course-update" role="status" hidden></div>
+      <main id="main" tabindex="-1"><section id="startup"><h1>Đang mở Học tương tác</h1><p id="startupStatus" role="status">Đang tải bài học và Học tương tác…</p><button id="startupRetry" type="button" hidden>Tải lại trang</button></section></main>
+      <footer>
+        Hóa 12 · Kết nối tri thức
+        <span>Học theo cấu tạo, hiểu từ bản chất.</span>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <noscript
+      ><p>
+        Bật JavaScript để làm bài và xem các sơ đồ tương tác. Tài liệu ảnh nằm
+        trong thư mục tai-lieu.
+      </p></noscript
+    >
+  </body>
+</html>

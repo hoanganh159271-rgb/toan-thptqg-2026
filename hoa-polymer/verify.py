@@ -5,6 +5,7 @@ import re
 import subprocess
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 node = r"""
@@ -27,7 +28,7 @@ let app=fs.readFileSync(root+'/assets/app.js','utf8');
 const end='  render();\n})();';
 if(!app.endsWith(end+'\n'))throw new Error('Update verifier hook after changing app entry.');
 app=app.slice(0,-(end.length+1))+
- 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,state:()=>store};})();';
+ 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,receiveRelease,isNewerRelease,state:()=>store};})();';
 vm.runInContext(app,sandbox);
 const api=sandbox.testAPI, data=sandbox.POLYMER_DATA;
 for(const q of data.questions){
@@ -192,6 +193,21 @@ const restoredStudio=api.normalize({version:1,studio:{diagnostic:{start:0},examp
 if(restoredStudio.diagnostic.start!==0||!lab.checkExample(studio.examples.find(q=>q.id==='n-pvc'),restoredStudio.examples['n-pvc'].answer))throw Error('Studio restore');
 if(!api.home().includes('href="#studio"'))throw Error('Studio not on homepage');
 for(const l of data.lessons)if(!api.learn(l.id).includes('class="lesson-activity"'))throw Error('Missing contextual activity');
+// Bản mới không được tải lại khi còn đề chưa nộp, và phải lưu điểm trước khi cập nhật.
+let reloads=0; sandbox.location.reload=()=>reloads++; sandbox.POLYMER_RELEASE='20261129-7';
+api.startTest('regular45');
+const protectedQuiz=api.state().quiz, deadline=protectedQuiz.end;
+api.receiveRelease({type:'POLYMER_RELEASE',release:'20261129-6'});
+api.receiveRelease({type:'POLYMER_RELEASE',release:'20261129-7'});
+if(reloads)throw Error('Reloaded equal/older release');
+api.receiveRelease({type:'POLYMER_RELEASE',release:'20261129-8'});
+if(reloads||protectedQuiz.end!==deadline||protectedQuiz.submitted)throw Error('Update interrupted active exam');
+protectedQuiz.answers[protectedQuiz.ids[0]]=data.questions.find(q=>q.id===protectedQuiz.ids[0]).answer;
+api.finishQuiz();
+if(reloads!==1||!protectedQuiz.submitted||protectedQuiz.score!==.5||!api.state().history.some(h=>h.id===protectedQuiz.id))throw Error('Deferred update did not preserve submission');
+api.receiveRelease({type:'POLYMER_RELEASE',release:'20261129-8'});
+if(reloads!==1)throw Error('Repeated update reload');
+if(!api.isNewerRelease('20261129-10','20261129-9')||api.isNewerRelease('garbage','20261129-7'))throw Error('Release ordering');
 data.guides=sandbox.POLYMER_GUIDES;
 data.essentials=essentials;
 data.studio=studio;
@@ -334,14 +350,14 @@ for id, answer in {
 sw = (ROOT / "sw.js").read_text()
 for path in re.findall(r"""["'](\./[^"']*)["']""", sw):
     if path != "./":
-        assert (ROOT / path).is_file(), path
+        assert (ROOT / urlsplit(path).path).is_file(), path
 assert len(list((ROOT / "tai-lieu").glob("*.webp"))) == 9
 for file in ROOT.rglob("*.html"):
     source = file.read_text()
     assert not re.search(r'<script[^>]+src=["\']https?://', source)
     for path in re.findall(r'(?:src|href)="([^"#]+)"', source):
         if "://" not in path:
-            assert (file.parent / path).exists(), path
+            assert (file.parent / urlsplit(path).path).exists(), path
 print("PASS 48 câu tài liệu + 36 câu bổ sung, đủ lời giải, minh họa và liên kết đúng mục.")
 print("PASS 19 cấu tạo/khối lượng mắt xích và 29 đáp án số được kiểm tra độc lập.")
 print("PASS 8 bài, 32 mục đủ giải thích, ví dụ từng bước, lỗi hay nhầm và câu tự thử.")
@@ -354,3 +370,5 @@ print("PASS 41 đoạn video cho 32 mục, đúng ID/mốc đầu/mốc cuối, 
 print("PASS 100 lượt sinh đề: 45 phút, 14 MC + 6 số, đủ chủ đề và sáu dạng số; mỗi câu 0,5.")
 print("PASS điểm 19/20 = 9,5; hết 45 phút tự nộp một lần; khôi phục bài, không lộ lời giải, giữ điểm cũ.")
 print("PASS bộ nhớ đệm chứa đủ tệp cục bộ và không có script CDN.")
+
+print("PASS cập nhật chờ nộp đề, giữ thời hạn/đáp án/điểm/lịch sử, không tải lại lặp.")

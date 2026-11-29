@@ -28,3 +28,10 @@ Mục “Học tương tác” gồm:
 Các mốc video được đối chiếu từ chương và bản chép lời tự động của hai bài giảng được cung cấp. Phụ đề tự động có thể nhận sai tên chất. Công thức và lời giải được biên soạn từ tài liệu; phần nào dùng bài mẫu khác trong video có ghi chú ngay tại mục. Các điểm làm rõ so với bản tài liệu được ghi ngay tại câu tương ứng.
 
 Kiểm tra nội dung và các quy tắc chấm bằng python hoa-polymer/verify.py từ gốc kho.
+
+Cập nhật và đường mở trực tiếp:
+- `hoc-tuong-tac.html` mở thẳng Học tương tác. Hai trang dùng chung trình nạp `assets/start.js`; bản trang này vẫn vào được khi bản cũ chưa biết route `#studio`.
+- Trình nạp loại bỏ tệp cũ thuộc đúng scope Hóa trước khi tải mã theo phiên bản. Không xóa localStorage, tiến độ, đáp án hay đề đang làm; không gỡ worker của web Toán ở scope cha.
+- Worker ưu tiên HTML trên mạng và dùng mã phiên bản trong khóa cache cho CSS/JS/dữ liệu. Các mục dùng cùng phiên bản, có dự phòng ngoại tuyến.
+- Khi có bản mới, web lưu tiến độ và tải lại. Nếu đang có đề chưa nộp thì đợi đến khi nộp; không đổi thời hạn đề.
+- Chạy thêm `node hoa-polymer/verify_updates.cjs` để kiểm tra tải bản mới, chuyển bộ đệm cũ và bảo toàn dữ liệu.
