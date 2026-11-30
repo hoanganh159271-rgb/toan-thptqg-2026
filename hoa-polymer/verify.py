@@ -21,7 +21,7 @@ const sandbox={window:{},Map,Set,URLSearchParams,Number,Date,Math,JSON,Array,Obj
 sandbox.window=sandbox;
 sandbox.addEventListener=()=>{};
 vm.createContext(sandbox);
-for(const file of ['data/content.js','data/guides.js','data/essentials.js','data/studio.js','assets/visuals.js','assets/knowledge.js','assets/studio.js']){
+for(const file of ['data/content.js','data/guides.js','data/essentials.js','data/studio.js','data/question_guides.js','assets/visuals.js','assets/knowledge.js','assets/studio.js']){
  vm.runInContext(fs.readFileSync(root+'/'+file,'utf8'),sandbox);
 }
 let app=fs.readFileSync(root+'/assets/app.js','utf8');
@@ -30,9 +30,21 @@ if(!app.endsWith(end+'\n'))throw new Error('Update verifier hook after changing 
 app=app.slice(0,-(end.length+1))+
  'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,receiveRelease,isNewerRelease,state:()=>store};})();';
 vm.runInContext(app,sandbox);
-const api=sandbox.testAPI, data=sandbox.POLYMER_DATA;
+const api=sandbox.testAPI, data=sandbox.POLYMER_DATA, qGuides=sandbox.POLYMER_QGUIDES;
+for(const p of data.polymers){
+ if(!sandbox.POLYMER_VISUALS.render(p.id).includes('<svg'))throw Error('Missing polymer SVG '+p.id);
+ if(!sandbox.POLYMER_VISUALS.renderCompactModel(p.id).includes('<svg'))throw Error('Missing compact polymer SVG '+p.id);
+}
 for(const q of data.questions){
  if(!sandbox.POLYMER_VISUALS.render(q.visual))throw Error('Missing figure '+q.id);
+ const g=qGuides[q.id];
+ if(!g||!g.coreRule||!g.trap||!g.model)throw Error('Missing question guide '+q.id);
+ if(q.type==='mc'&&(!Array.isArray(g.choiceNotes)||g.choiceNotes.length!==q.choices.length||g.choiceNotes.some(x=>!x)))throw Error('Missing choiceNotes '+q.id);
+ if(g.model.type==='classify'){
+  const want=q.type==='num'?Number(q.answer):Number(q.choices[q.answer]);
+  if(g.model.matched.length!==want||g.model.count!==want)throw Error('Classify count mismatch '+q.id);
+ }
+ if(!sandbox.POLYMER_VISUALS.renderQuestionModel(q,g))throw Error('Missing rendered question model '+q.id);
  if(q.type==='write')continue;
  const answer=q.type==='tf'?Object.fromEntries(q.items.map((s,i)=>[i,s.answer])):q.answer;
  if(!api.answerComplete(q,answer)||!api.correct(q,answer))throw Error('Correct answer rejected '+q.id);
@@ -372,3 +384,4 @@ print("PASS điểm 19/20 = 9,5; hết 45 phút tự nộp một lần; khôi ph
 print("PASS bộ nhớ đệm chứa đủ tệp cục bộ và không có script CDN.")
 
 print("PASS cập nhật chờ nộp đề, giữ thời hạn/đáp án/điểm/lịch sử, không tải lại lặp.")
+print("PASS 19 mô hình SVG 2D và 84 mô hình + giải thích chi tiết từng đáp án / bẫy câu hỏi.")

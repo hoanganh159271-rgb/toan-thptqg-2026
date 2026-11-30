@@ -1,12 +1,12 @@
 /* HTML ưu tiên bản trên mạng; mã và dữ liệu được ghép theo cùng phiên bản. */
-const RELEASE = "20261129-7";
+const RELEASE = "20261130-8";
 const PREFIX = "hoa-polymer-kntt-";
 const OWN_PREFIX = PREFIX + encodeURIComponent(self.registration.scope) + "-";
 const CACHE = OWN_PREFIX + RELEASE;
 const RUNTIME = [
   "./assets/start.js", "./assets/style.css", "./assets/studio.css", "./assets/fonts.css",
   "./assets/app.js", "./assets/knowledge.js", "./assets/visuals.js", "./assets/studio.js",
-  "./data/content.js", "./data/guides.js", "./data/essentials.js", "./data/studio.js",
+  "./data/content.js", "./data/guides.js", "./data/essentials.js", "./data/studio.js", "./data/question_guides.js",
 ];
 const STATIC = [
   "./", "./index.html", "./hoc-tuong-tac.html", "./manifest.json", "./assets/icon.png",

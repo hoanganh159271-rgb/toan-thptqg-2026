@@ -34,4 +34,6 @@ Cập nhật và đường mở trực tiếp:
 - Trình nạp loại bỏ tệp cũ thuộc đúng scope Hóa trước khi tải mã theo phiên bản. Không xóa localStorage, tiến độ, đáp án hay đề đang làm; không gỡ worker của web Toán ở scope cha.
 - Worker ưu tiên HTML trên mạng và dùng mã phiên bản trong khóa cache cho CSS/JS/dữ liệu. Các mục dùng cùng phiên bản, có dự phòng ngoại tuyến.
 - Khi có bản mới, web lưu tiến độ và tải lại. Nếu đang có đề chưa nộp thì đợi đến khi nộp; không đổi thời hạn đề.
+- Mỗi câu hỏi trong 84 câu đều có mô hình/sơ đồ trực quan riêng theo dạng bài (cấu tạo 2D, bảng đối chiếu, phân loại, sơ đồ chuỗi tính toán, lưới Đúng/Sai), phân tích chi tiết từng lựa chọn A–D và cảnh báo bẫy hay gặp.
+- Bản đồ 19 polymer hiển thị mô hình 2D tương tác cho phép chuyển nhanh giữa Monomer, Mắt xích [ ]ₙ và Đếm M₀.
 - Chạy thêm `node hoa-polymer/verify_updates.cjs` để kiểm tra tải bản mới, chuyển bộ đệm cũ và bảo toàn dữ liệu.

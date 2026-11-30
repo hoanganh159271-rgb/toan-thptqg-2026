@@ -1,7 +1,7 @@
 /* Kiểm tra chuyển bản cũ và cache bằng API giả, không cần trình duyệt phụ. */
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const root = __dirname, base = 'https://example.test/course/';
-const release = '20261129-7';
+const release = '20261130-8';
 const keyOf = (request) => typeof request === 'string' ? request : request.url;
 class MemoryCache {
   constructor() { this.items = new Map(); }
@@ -68,7 +68,7 @@ async function testBoot({ activeRelease = null, parent = false, hash = '', fail 
   assert.equal(errors.length, 0); assert.ok(started);
   assert.ok(loaded.every(x => x.version === release));
   assert.deepEqual(loaded.filter(x => x.path.endsWith('.js')).map(x => x.path), [
-    'data/content.js', 'data/guides.js', 'data/essentials.js', 'data/studio.js',
+    'data/content.js', 'data/guides.js', 'data/essentials.js', 'data/studio.js', 'data/question_guides.js',
     'assets/visuals.js', 'assets/knowledge.js', 'assets/studio.js', 'assets/app.js',
   ]);
   assert.equal(await old.match(base + 'assets/app.js'), undefined);

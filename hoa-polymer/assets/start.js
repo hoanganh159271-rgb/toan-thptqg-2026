@@ -5,7 +5,7 @@
   const base = new URL("../", entry.src);
   const release = new URL(entry.src).searchParams.get("v");
   const files = [
-    "data/content.js", "data/guides.js", "data/essentials.js", "data/studio.js",
+    "data/content.js", "data/guides.js", "data/essentials.js", "data/studio.js", "data/question_guides.js",
     "assets/visuals.js", "assets/knowledge.js", "assets/studio.js", "assets/app.js",
   ];
   const styles = ["assets/style.css", "assets/studio.css"];
