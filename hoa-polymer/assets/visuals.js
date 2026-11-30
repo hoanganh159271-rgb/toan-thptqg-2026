@@ -757,6 +757,19 @@
         ],
         "Không tự đốt hoặc hít khói mẫu. Nhiệt phân PVC có thể tạo HCl và các sản phẩm phân hủy khác.",
       );
+    if (key === "ric")
+      return panels(
+        "Ký hiệu tái chế nhựa thông dụng (RIC 1–6)",
+        [
+          ["Số 1 · PET", "Chai nước suối, nước ngọt dùng 1 lần. Tránh đựng nước nóng nhiều lần."],
+          ["Số 2 · HDPE", "Bình sữa, chai chất tẩy rửa. Bền cơ học, khá an toàn và dễ tái chế."],
+          ["Số 3 · PVC", "Ống nước, vỏ bọc dây điện. Chứa Cl; không dùng đựng thực phẩm nóng."],
+          ["Số 4 · LDPE", "Túi nilon mềm, màng bọc thực phẩm. Mềm dẻo, chịu nhiệt thấp."],
+          ["Số 5 · PP", "Hộp đựng thực phẩm, ống hút, nắp chai. Bền cơ học, chịu nhiệt tốt hơn."],
+          ["Số 6 · PS", "Hộp xốp thức ăn nhanh, cốc dùng 1 lần. Tránh đồ nóng/lò vi sóng."],
+        ],
+        "Ký hiệu tam giác số giúp nhận diện loại nhựa để phân loại thu gom, không có nghĩa sản phẩm dễ phân hủy sinh học.",
+      );
     return "";
   }
 
