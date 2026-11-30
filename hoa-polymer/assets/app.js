@@ -4,6 +4,7 @@
     G = window.POLYMER_GUIDES,
     K = window.POLYMER_KNOWLEDGE,
     L = window.POLYMER_STUDIO,
+    QG = window.POLYMER_QGUIDES || {},
     V = window.POLYMER_VISUALS,
     esc = V.escape;
   const main = document.getElementById("main");
@@ -527,6 +528,7 @@
     return false;
   }
   function solutionHtml(q, answer, checked) {
+    const guide = QG[q.id];
     let key = "";
     if (q.type === "mc")
       key =
@@ -565,14 +567,61 @@
                 "</div>",
             )
             .join("");
+    const coreHtml = guide?.coreRule
+      ? '<div class="q-core-rule"><strong>Bản chất cốt lõi</strong><p>' +
+        esc(guide.coreRule) +
+        "</p></div>"
+      : "";
+    const modelHtml = guide ? V.renderQuestionModel(q, guide) : "";
+    let optionsHtml = "";
+    if (q.type === "mc" && guide?.choiceNotes?.length === q.choices.length) {
+      optionsHtml =
+        '<div class="q-options-breakdown"><h4>Phân tích từng lựa chọn</h4><ul>' +
+        q.choices
+          .map((opt, i) => {
+            const isRight = i === q.answer;
+            const userPicked = checked && answer === i;
+            const cls = isRight
+              ? "opt-right"
+              : userPicked
+                ? "opt-picked-wrong"
+                : "opt-wrong";
+            const badge = isRight
+              ? "✓ Đúng"
+              : userPicked
+                ? "✕ Bạn chọn nhầm"
+                : "✕ Loại";
+            return (
+              '<li class="' +
+              cls +
+              '"><div class="opt-head"><span class="opt-letter">' +
+              String.fromCharCode(65 + i) +
+              "</span><strong>" +
+              esc(opt) +
+              '</strong><span class="opt-badge">' +
+              badge +
+              "</span></div><p>" +
+              esc(guide.choiceNotes[i]) +
+              "</p></li>"
+            );
+          })
+          .join("") +
+        "</ul></div>";
+    }
+    const trapText = q.trap || guide?.trap || "";
     return (
       '<div class="solution">' +
       key +
-      "<ol>" +
+      coreHtml +
+      modelHtml +
+      optionsHtml +
+      '<div class="q-steps-wrap"><h4>Các bước giải chi tiết</h4><ol>' +
       q.steps.map((s) => "<li>" + s + "</li>").join("") +
-      "</ol>" +
-      (q.trap
-        ? '<div class="trap"><strong>Chỗ dễ nhầm</strong>' + q.trap + "</div>"
+      "</ol></div>" +
+      (trapText
+        ? '<div class="trap"><strong>Bẫy thường gặp</strong>' +
+          esc(trapText) +
+          "</div>"
         : "") +
       lessonLink(q) +
       K.linkFor(q) +
@@ -732,7 +781,7 @@
       html +=
         '<details class="visual-detail" ' +
         (a.show ? "open" : "") +
-        "><summary>Minh họa để hiểu</summary>" +
+        "><summary>Mô hình & minh họa cấu tạo</summary>" +
         V.render(q.visual) +
         "</details>";
       html +=
@@ -864,6 +913,8 @@
       : targeted
         ? "Các câu áp dụng cho mục tính chất hoặc cách giải bạn vừa chọn. Mở gợi ý, làm thử rồi đối chiếu lời giải."
         : "48 câu từ tài liệu đã gửi và 36 câu bổ sung. Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
+    const allShown =
+      list.length > 0 && list.every((q) => Boolean(store.attempts[q.id]?.show));
     return (
       heading(title, desc) +
       (targeted
@@ -875,11 +926,21 @@
       filters(params) +
       '<div class="results-line"><span>' +
       filtered.length +
-      " câu phù hợp</span><span>Trang " +
+      " câu phù hợp · Trang " +
       page +
       " / " +
       totalPages +
-      "</span></div>" +
+      "</span>" +
+      (list.length
+        ? '<button type="button" class="button small" data-action="toggle-page-solutions" data-ids="' +
+          list.map((q) => q.id).join(",") +
+          '">' +
+          (allShown
+            ? "Thu gọn lời giải trang này"
+            : "Mở hết mô hình & giải thích trang này") +
+          "</button>"
+        : "") +
+      "</div>" +
       (list.length
         ? list.map((q) => questionHtml(q)).join("")
         : empty(
@@ -935,7 +996,9 @@
             p.group +
             "</span><h3>" +
             p.name +
-            '</h3><div class="details-line"><strong>Monomer / nguồn</strong><div class="chemical">' +
+            "</h3>" +
+            V.renderCompactModel(p.id) +
+            '<div class="details-line"><strong>Monomer / nguồn</strong><div class="chemical">' +
             esc(p.monomer) +
             '</div></div><div class="details-line"><strong>Mắt xích / cấu trúc</strong><div class="chemical">' +
             esc(p.repeat) +
@@ -1558,6 +1621,22 @@
       store.attempts[id] = a;
       save();
       replaceCard(q, false);
+    }
+    if (action === "toggle-page-solutions") {
+      const pageIds = (b.dataset.ids || "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter((x) => questions.has(x));
+      if (!pageIds.length) return;
+      const shouldOpen = !pageIds.every((qid) =>
+        Boolean(store.attempts[qid]?.show),
+      );
+      pageIds.forEach((qid) => {
+        const prev = store.attempts[qid] || {};
+        store.attempts[qid] = { ...prev, show: shouldOpen };
+      });
+      save();
+      render();
     }
     if (action === "bookmark") {
       store.bookmarks = store.bookmarks.includes(id)
