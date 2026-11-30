@@ -495,7 +495,9 @@
           '.webp" target="_blank" rel="noopener">Tài liệu · trang ' +
           q.page +
           "</a>"
-      : '<span class="pill orange">Bài bổ sung</span>';
+      : q.highYield
+        ? '<span class="pill green">Trọng tâm thi · hay ra</span>'
+        : '<span class="pill orange">Bài bổ sung</span>';
   }
   function correct(q, answer) {
     if (q.type === "mc") return Number.isInteger(answer) && answer === q.answer;
@@ -858,6 +860,7 @@
       '<label>Nguồn<select name="source">' +
       option("", "Tất cả", "source") +
       option("doc", "Tài liệu đã gửi", "source") +
+      option("highYield", "Trọng tâm tỉ lệ ra cao (26 câu)", "source") +
       option("extra", "Bài bổ sung", "source") +
       "</select></label>" +
       '<label>Dạng câu<select name="type">' +
@@ -893,7 +896,10 @@
         (!ids || ids.has(q.id)) &&
         (!targeted || targeted.has(q.id)) &&
         (!params.get("topic") || q.topic === params.get("topic")) &&
-        (!params.get("source") || q.source === params.get("source")) &&
+        (!params.get("source") ||
+          (params.get("source") === "highYield"
+            ? Boolean(q.highYield)
+            : q.source === params.get("source"))) &&
         (!params.get("type") || q.type === params.get("type")) &&
         (!search ||
           (q.text + " " + q.label).toLocaleLowerCase("vi").includes(search)),
@@ -912,7 +918,9 @@
       ? "Các câu có lần làm gần nhất chưa đúng và những câu bạn đã lưu. Làm đúng lại để cập nhật tiến độ."
       : targeted
         ? "Các câu áp dụng cho mục tính chất hoặc cách giải bạn vừa chọn. Mở gợi ý, làm thử rồi đối chiếu lời giải."
-        : "48 câu từ tài liệu đã gửi và 36 câu bổ sung. Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
+        : params.get("source") === "highYield"
+          ? "26 câu trọng tâm tỉ lệ ra cao tổng hợp từ chuẩn đề minh họa GDPT 2018, đề kiểm tra 45 phút và đề thi thử Hóa 12. Kèm mô hình, phân tích A–D và bẫy hay gặp."
+          : "48 câu từ tài liệu đã gửi và 62 câu bổ sung (gồm 26 câu trọng tâm tỉ lệ ra cao). Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
     const allShown =
       list.length > 0 && list.every((q) => Boolean(store.attempts[q.id]?.show));
     return (
@@ -922,7 +930,11 @@
           button("Xem toàn bộ kho luyện tập", "#practice") +
           button("Trở lại kiến thức làm bài", "#essentials") +
           "</p>"
-        : "") +
+        : !review && params.get("source") !== "highYield"
+          ? '<p class="knowledge-result">' +
+            button("Lọc 26 câu trọng tâm hay ra", "#practice?source=highYield") +
+            "</p>"
+          : "") +
       filters(params) +
       '<div class="results-line"><span>' +
       filtered.length +
