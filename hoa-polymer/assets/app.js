@@ -11,6 +11,18 @@
   const questions = new Map(D.questions.map((q) => [q.id, q]));
   const lessons = new Map(D.lessons.map((l) => [l.id, l]));
   const KEY = "hoa_polymer_kntt_v1";
+  const questionViews = new Map();
+  function questionViewKey(q, quiz = false) {
+    return (quiz ? "exam:" + store.quiz.id : "practice") + ":" + q.id;
+  }
+  function questionView(q, quiz = false) {
+    return questionViews.get(questionViewKey(q, quiz)) || { solution: false, model: false };
+  }
+  function toggleQuestionView(q, quiz, section) {
+    if (quiz && !store.quiz?.submitted) return;
+    const view = questionView(q, quiz);
+    questionViews.set(questionViewKey(q, quiz), { ...view, [section]: !view[section] });
+  }
   let timer = null,
     toastTimer = null,
     storageWarning = false,
@@ -358,7 +370,10 @@
             "</button>",
         )
         .join("") +
-      '</div><p class="checkpoint-feedback" role="status" hidden></p></fieldset>'
+      '</div><p class="checkpoint-feedback" role="status" hidden></p>' +
+      '<button type="button" class="button small checkpoint-explain" data-action="checkpoint-detail" data-id="' + id +
+      '" data-part="' + index + '" aria-expanded="false" hidden>Xem giải thích chi tiết</button>' +
+      '<div class="checkpoint-detail" hidden></div></fieldset>'
     );
   }
   function lessonLink(q, label = "Xem lại đúng mục kiến thức") {
@@ -546,35 +561,15 @@
         (q.unit ? " " + esc(q.unit) : "") +
         "</p>";
     if (q.type === "tf")
-      key = checked
-        ? "<p><strong>Đáp án</strong> · " +
-          q.items
-            .map(
-              (s, i) =>
-                String.fromCharCode(97 + i) +
-                ") " +
-                (s.answer ? "Đúng" : "Sai"),
-            )
-            .join(" · ") +
-          "</p>"
-        : q.items
-            .map(
-              (s, i) =>
-                '<div class="tf-feedback"><strong>' +
-                String.fromCharCode(97 + i) +
-                ") " +
-                (s.answer ? "Đúng" : "Sai") +
-                "</strong> · " +
-                s.why +
-                "</div>",
-            )
-            .join("");
+      key = q.items.map((item, i) =>
+        '<div class="tf-feedback"><strong>' + String.fromCharCode(97 + i) + ") " +
+        (item.answer ? "Đúng" : "Sai") + "</strong> · " + esc(item.why) + "</div>",
+      ).join("");
     const coreHtml = guide?.coreRule
       ? '<div class="q-core-rule"><strong>Bản chất cốt lõi</strong><p>' +
         esc(guide.coreRule) +
         "</p></div>"
       : "";
-    const modelHtml = guide ? V.renderQuestionModel(q, guide) : "";
     let optionsHtml = "";
     if (q.type === "mc" && guide?.choiceNotes?.length === q.choices.length) {
       optionsHtml =
@@ -615,7 +610,6 @@
       '<div class="solution">' +
       key +
       coreHtml +
-      modelHtml +
       optionsHtml +
       '<div class="q-steps-wrap"><h4>Các bước giải chi tiết</h4><ol>' +
       q.steps.map((s) => "<li>" + s + "</li>").join("") +
@@ -631,13 +625,11 @@
     );
   }
   function questionHtml(q, quiz = false, number) {
+    const view = questionView(q, quiz);
     const a = quiz
-      ? {
-          answer: store.quiz.answers[q.id],
-          checked: store.quiz.submitted,
-          show: store.quiz.submitted,
-        }
-      : store.attempts[q.id] || {};
+      ? { answer: store.quiz.answers[q.id], checked: store.quiz.submitted,
+          show: store.quiz.submitted && view.solution, model: store.quiz.submitted && view.model }
+      : { ...(store.attempts[q.id] || {}), show: view.solution, model: view.model };
     const lock = quiz && store.quiz.submitted;
     const typeLabel = {
       mc: "Chọn đáp án",
@@ -680,7 +672,7 @@
             const chosen = a.answer === i;
             const className =
               (chosen ? " selected" : "") +
-              (a.checked && i === q.answer ? " correct" : "") +
+              (a.checked && chosen && i === q.answer ? " correct" : "") +
               (a.checked && chosen && i !== q.answer ? " wrong" : "");
             return (
               '<button class="choice' +
@@ -752,13 +744,9 @@
                   (a.answer?.[i] === undefined
                     ? "Bỏ trống"
                     : a.answer[i] === s.answer
-                      ? "✓ Đúng ý"
-                      : "Chưa đúng") +
-                  "</strong> · " +
-                  (s.answer ? "Đúng" : "Sai") +
-                  ". " +
-                  s.why +
-                  "</div>"
+                      ? "Đúng."
+                      : "Sai.") +
+                  "</strong></div>"
                 : "") +
               "</div>",
           )
@@ -775,52 +763,26 @@
         '" placeholder="Viết bằng chữ hoặc công thức thu gọn…">' +
         esc(a.answer || "") +
         "</textarea>";
-    if (!quiz) {
-      html +=
-        "<details><summary>Gợi ý cách bắt đầu</summary><p>" +
-        q.hint +
-        "</p></details>";
-      html +=
-        '<details class="visual-detail" ' +
-        (a.show ? "open" : "") +
-        "><summary>Mô hình & minh họa cấu tạo</summary>" +
-        V.render(q.visual) +
-        "</details>";
-      html +=
-        '<div class="q-bottom">' +
-        (q.type !== "write"
-          ? '<button class="button primary small" data-action="check" data-id="' +
-            q.id +
-            '">Kiểm tra</button>'
-          : "") +
-        '<button class="button small" data-action="solution" data-id="' +
-        q.id +
-        '">' +
-        (a.show ? "Ẩn lời giải" : "Xem lời giải") +
-        "</button>" +
-        lessonLink(q, "Ôn lại bài học") +
-        "</div>";
+    html += '<div class="feedback ' + (a.checked ? (correct(q, a.answer) ? "good" : "bad") : "") +
+      '" role="status" id="feedback-' + q.id + '">' +
+      (a.checked ? (!answerComplete(q, a.answer) ? "Chưa trả lời đầy đủ." : correct(q, a.answer) ? "Đúng." : "Sai.") : "") + '</div>';
+    if (!quiz) html += '<details><summary>Gợi ý cách bắt đầu</summary><p>' + q.hint + '</p></details>';
+    if (!quiz || lock) {
+      html += '<div class="q-bottom">' +
+        (!quiz && !["write", "mc"].includes(q.type)
+          ? '<button class="button primary small" data-action="check" data-id="' + q.id + '">Kiểm tra</button>' : "") +
+        '<button type="button" class="button small" data-action="solution" data-id="' + q.id +
+        '" aria-expanded="' + Boolean(a.show) + '" aria-controls="solution-' + q.id + '">' +
+        (a.show ? "Ẩn lời giải chi tiết" : "Xem lời giải chi tiết") + '</button>' +
+        '<button type="button" class="button small" data-action="model" data-id="' + q.id +
+        '" aria-expanded="' + Boolean(a.model) + '" aria-controls="model-' + q.id + '">' +
+        (a.model ? "Ẩn mô hình minh họa" : "Xem mô hình minh họa") + '</button></div>';
     }
-    html +=
-      '<div class="feedback ' +
-      (a.checked ? (correct(q, a.answer) ? "good" : "bad") : "") +
-      '" role="status" id="feedback-' +
-      q.id +
-      '">' +
-      (a.checked
-        ? correct(q, a.answer)
-          ? "✓ Chính xác."
-          : "Cần xem lại. " +
-            (q.type === "tf"
-              ? "Đối chiếu các ý bên trên."
-              : "Hãy rà cấu tạo, đơn vị hoặc phần hướng dẫn.")
-        : "") +
-      "</div>";
-    if (a.show)
-      html +=
-        (quiz ? V.render(q.visual) : "") + solutionHtml(q, a.answer, a.checked);
-    if (q.note && (!quiz || lock))
-      html += '<p class="note">' + esc(q.note) + "</p>";
+    if (a.show) html += '<div id="solution-' + q.id + '">' + solutionHtml(q, a.answer, a.checked) +
+      (q.note ? '<p class="note">' + esc(q.note) + '</p>' : "") + '</div>';
+    if (a.model) html += '<section class="question-model" id="model-' + q.id +
+      '" aria-label="Mô hình minh họa câu hỏi">' +
+      (QG[q.id] ? V.renderQuestionModel(q, QG[q.id]) : V.render(q.visual)) + '</section>';
     return html + "</article>";
   }
   function empty(title, text, href, label) {
@@ -922,7 +884,7 @@
           ? "26 câu trọng tâm tỉ lệ ra cao tổng hợp từ chuẩn đề minh họa GDPT 2018, đề kiểm tra 45 phút và đề thi thử Hóa 12. Kèm mô hình, phân tích A–D và bẫy hay gặp."
           : "48 câu từ tài liệu đã gửi và 62 câu bổ sung (gồm 26 câu trọng tâm tỉ lệ ra cao). Mở gợi ý, nhập đáp án rồi đối chiếu lời giải.";
     const allShown =
-      list.length > 0 && list.every((q) => Boolean(store.attempts[q.id]?.show));
+      list.length > 0 && list.every((q) => questionView(q).solution);
     return (
       heading(title, desc) +
       (targeted
@@ -949,7 +911,7 @@
           '">' +
           (allShown
             ? "Thu gọn lời giải trang này"
-            : "Mở hết mô hình & giải thích trang này") +
+            : "Mở lời giải chi tiết trang này") +
           "</button>"
         : "") +
       "</div>" +
@@ -1553,10 +1515,19 @@
     const el = document.getElementById("q-" + q.id);
     if (!el) return;
     const number = quiz ? store.quiz.ids.indexOf(q.id) + 1 : undefined;
+    const focused = el.contains?.(document.activeElement) ? document.activeElement : null;
+    const focusData = focused ? { ...focused.dataset } : null;
     el.outerHTML = questionHtml(q, quiz, number);
-    V.mount(document.getElementById("q-" + q.id));
+    const card = document.getElementById("q-" + q.id);
+    V.mount(card);
+    if (focusData?.action) {
+      const target = [...card.querySelectorAll("[data-action]")].find((button) =>
+        ["action", "choice", "index", "value"].every((key) => button.dataset[key] === focusData[key]));
+      target?.focus({ preventScroll: true });
+    }
   }
   function updateAnswer(q, value, quiz) {
+    questionViews.delete(questionViewKey(q, quiz));
     if (quiz) {
       if (store.quiz.submitted) return;
       store.quiz.answers[q.id] = value;
@@ -1565,11 +1536,13 @@
       store.attempts[q.id] = {
         ...prev,
         answer: value,
-        checked: false,
+        checked: q.type === "mc",
+        lastCorrect: q.type === "mc" ? correct(q, value) : prev.lastCorrect,
         show: false,
       };
     }
     save();
+    if (!quiz && q.type === "mc") status();
     if (quiz) {
       const count = store.quiz.ids.filter((id) =>
         answerComplete(questions.get(id), store.quiz.answers[id]),
@@ -1621,33 +1594,22 @@
       }
       a.checked = true;
       a.lastCorrect = correct(q, a.answer);
-      a.show = true;
+      a.show = false;
+      questionViews.delete(questionViewKey(q));
       store.attempts[id] = a;
       save();
       status();
       replaceCard(q, false);
     }
-    if (action === "solution") {
-      const a = store.attempts[id] || {};
-      a.show = !a.show;
-      store.attempts[id] = a;
-      save();
-      replaceCard(q, false);
+    if (action === "solution" || action === "model") {
+      toggleQuestionView(q, quiz, action === "solution" ? "solution" : "model");
+      replaceCard(q, quiz);
     }
     if (action === "toggle-page-solutions") {
-      const pageIds = (b.dataset.ids || "")
-        .split(",")
-        .map((x) => x.trim())
-        .filter((x) => questions.has(x));
-      if (!pageIds.length) return;
-      const shouldOpen = !pageIds.every((qid) =>
-        Boolean(store.attempts[qid]?.show),
-      );
-      pageIds.forEach((qid) => {
-        const prev = store.attempts[qid] || {};
-        store.attempts[qid] = { ...prev, show: shouldOpen };
-      });
-      save();
+      const pageQuestions = (b.dataset.ids || "").split(",").map((id) => questions.get(id.trim())).filter(Boolean);
+      if (!pageQuestions.length) return;
+      const open = !pageQuestions.every((q) => questionView(q).solution);
+      pageQuestions.forEach((q) => questionViews.set(questionViewKey(q), { ...questionView(q), solution: open }));
       render();
     }
     if (action === "bookmark") {
@@ -1697,7 +1659,7 @@
       if (!guide || !box || !Number.isInteger(chosen) || !guide.choices[chosen])
         return;
       const right = chosen === guide.answer;
-      box.querySelectorAll("button").forEach((option) => {
+      box.querySelectorAll('[data-action="checkpoint"]').forEach((option) => {
         const selected = option === b;
         option.setAttribute("aria-pressed", String(selected));
         option.classList.toggle("checkpoint-right", selected && right);
@@ -1706,8 +1668,18 @@
       const feedback = box.querySelector(".checkpoint-feedback");
       feedback.hidden = false;
       feedback.className = "checkpoint-feedback " + (right ? "good" : "bad");
-      feedback.textContent =
-        (right ? "Đúng rồi. " : "Xem lại một chút. ") + guide.why;
+      feedback.textContent = right ? "Đúng." : "Sai.";
+      const detail = box.querySelector(".checkpoint-detail"), toggle = box.querySelector(".checkpoint-explain");
+      detail.hidden = true; detail.textContent = "";
+      toggle.hidden = false; toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "Xem giải thích chi tiết";
+    }
+    if (action === "checkpoint-detail") {
+      const box = b.closest(".checkpoint"), detail = box.querySelector(".checkpoint-detail");
+      detail.hidden = !detail.hidden;
+      detail.textContent = detail.hidden ? "" : G[id].parts[Number(b.dataset.part)].checkpoint.why;
+      b.setAttribute("aria-expanded", String(!detail.hidden));
+      b.textContent = detail.hidden ? "Xem giải thích chi tiết" : "Ẩn giải thích chi tiết";
     }
     if (action === "clip") {
       const lesson = lessons.get(id);
@@ -1757,10 +1729,13 @@
     feedback.textContent = "";
     feedback.className = "feedback";
     if (!quiz) {
-      input.closest(".question").querySelector(".solution")?.remove();
-      input
-        .closest(".question")
-        .querySelector("[data-action=solution]").textContent = "Xem lời giải";
+      const card = input.closest(".question");
+      card.querySelector("#solution-" + id)?.remove();
+      card.querySelector("#model-" + id)?.remove();
+      for (const [action, label] of [["solution", "Xem lời giải chi tiết"], ["model", "Xem mô hình minh họa"]]) {
+        const button = card.querySelector('[data-action="' + action + '"]');
+        button.textContent = label; button.setAttribute("aria-expanded", "false");
+      }
     }
   });
   main.addEventListener("submit", (event) => {
@@ -1818,6 +1793,7 @@
         }
         if (!confirm("Thay tiến độ hiện tại bằng bản sao vừa chọn?")) return;
         store = normalize(incoming);
+        questionViews.clear();
         save();
         render();
         notify("Đã nhập bản sao tiến độ.");
@@ -1825,6 +1801,7 @@
       .catch(() => notify("Chưa đọc được tệp đã chọn."));
   });
   window.addEventListener("hashchange", () => {
+    questionViews.clear();
     window.scrollTo({ top: 0, behavior: "instant" });
     render();
   });

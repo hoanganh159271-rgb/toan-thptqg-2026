@@ -1,4 +1,4 @@
-@import url("fonts.css?v=20261130-9");
+@import url("fonts.css?v=20261202-10");
 :root {
   --page: #f7f9f8;
   --surface: #fff;
@@ -3158,3 +3158,15 @@ th {
     gap: 8px;
   }
 }
+
+/* Kết quả ngắn; giải thích và mô hình chỉ dựng sau khi người học mở. */
+.question .feedback:empty { display:none; }
+.question .feedback { margin:16px 0 12px; font-weight:650; }
+.question-model { margin-top:24px; border-top:1px solid var(--border); padding-top:18px; }
+.checkpoint-explain { margin-top:14px; }
+.checkpoint-detail { margin-top:16px; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+.lab-example-toggles { margin:20px 0; }
+.lab-example-model { margin-top:24px; }
+
+.choice.wrong { background:color-mix(in srgb,var(--wrong) 8%,var(--surface)); }
+.choice.wrong .choice-key { background:var(--wrong); border-color:var(--wrong); color:#fff; }

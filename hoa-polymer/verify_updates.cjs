@@ -1,7 +1,7 @@
 /* Kiểm tra chuyển bản cũ và cache bằng API giả, không cần trình duyệt phụ. */
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const root = __dirname, base = 'https://example.test/course/';
-const release = '20261130-8';
+const release = '20261202-10';
 const keyOf = (request) => typeof request === 'string' ? request : request.url;
 class MemoryCache {
   constructor() { this.items = new Map(); }

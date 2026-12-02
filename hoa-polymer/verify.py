@@ -22,13 +22,15 @@ sandbox.window=sandbox;
 sandbox.addEventListener=()=>{};
 vm.createContext(sandbox);
 for(const file of ['data/content.js','data/guides.js','data/essentials.js','data/studio.js','data/question_guides.js','assets/visuals.js','assets/knowledge.js','assets/studio.js']){
- vm.runInContext(fs.readFileSync(root+'/'+file,'utf8'),sandbox);
+ let source=fs.readFileSync(root+'/'+file,'utf8');
+ if(file==='assets/studio.js')source=source.replace('window.POLYMER_STUDIO = {','window.POLYMER_STUDIO = { diagnostic, reactionFeedback, exampleContent,');
+ vm.runInContext(source,sandbox);
 }
 let app=fs.readFileSync(root+'/assets/app.js','utf8');
 const end='  render();\n})();';
 if(!app.endsWith(end+'\n'))throw new Error('Update verifier hook after changing app entry.');
 app=app.slice(0,-(end.length+1))+
- 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,receiveRelease,isNewerRelease,state:()=>store};})();';
+ 'window.testAPI={correct,answerComplete,quizPoints,startTest,finishQuiz,configs,legacyConfigs,quizConfig,normalize,learn,embedUrl,exam,render,home,atlas,practice,questionHtml,updateAnswer,toggleQuestionView,questionViews,solutionHtml,receiveRelease,isNewerRelease,state:()=>store};})();';
 vm.runInContext(app,sandbox);
 const api=sandbox.testAPI, data=sandbox.POLYMER_DATA, qGuides=sandbox.POLYMER_QGUIDES;
 for(const p of data.polymers){
@@ -51,6 +53,31 @@ for(const q of data.questions){
  if(q.type==='num'&&!api.correct(q,String(answer).replace('.',',')))throw Error('Decimal comma '+q.id);
  if(api.correct(q,''))throw Error('Empty answer accepted '+q.id);
 }
+// Chọn MC chấm ngay, chỉ báo Đúng/Sai; hai nội dung mở độc lập theo yêu cầu.
+const originalAttempts=api.state().attempts;
+for(const q of data.questions.filter(q=>q.type==='mc')){
+ api.updateAnswer(q,q.answer,false);
+ let html=api.questionHtml(q);
+ if(!api.state().attempts[q.id].checked||!api.state().attempts[q.id].lastCorrect||!html.includes('id="feedback-'+q.id+'">Đúng.</div>'))throw Error('MC immediate correct feedback '+q.id);
+ if(html.includes('class="solution"')||html.includes('class="question-model"')||html.includes('<svg'))throw Error('MC auto-open '+q.id);
+ api.updateAnswer(q,(q.answer+1)%q.choices.length,false);
+ html=api.questionHtml(q);
+ if(api.state().attempts[q.id].lastCorrect!==false||!html.includes('id="feedback-'+q.id+'">Sai.</div>'))throw Error('MC immediate wrong feedback '+q.id);
+ if(/<button class="choice[^"]* correct/.test(html))throw Error('Correct alternative disclosed before request '+q.id);
+ api.state().attempts[q.id].show=true; // Dữ liệu cũ từng tự mở phải vẫn thu gọn khi tải lại.
+ if(api.questionHtml(q).includes('class="solution"'))throw Error('Legacy show flag auto-opened '+q.id);
+ api.toggleQuestionView(q,false,'solution');
+ html=api.questionHtml(q);
+ if(!html.includes('class="solution"')||html.includes('class="question-model"'))throw Error('Solution/model not independent '+q.id);
+ if(!html.includes(sandbox.POLYMER_VISUALS.escape(qGuides[q.id].choiceNotes[0])))throw Error('Lost A-D explanation '+q.id);
+ api.toggleQuestionView(q,false,'model');
+ if(!api.questionHtml(q).includes('class="question-model"'))throw Error('Model inaccessible '+q.id);
+ api.toggleQuestionView(q,false,'solution');
+ if(api.questionHtml(q).includes('class="solution"')||!api.questionHtml(q).includes('class="question-model"'))throw Error('Closing solution hid model '+q.id);
+ api.updateAnswer(q,q.answer,false);
+ if(api.questionHtml(q).includes('class="question-model"'))throw Error('Changing answer must collapse details '+q.id);
+}
+api.state().attempts=originalAttempts;api.questionViews.clear();
 const pvc=data.questions.find(q=>q.id==='DC-DS1');
 for(const kind of Object.keys(api.legacyConfigs)){
  const c=api.legacyConfigs[kind];
@@ -101,7 +128,15 @@ api.finishQuiz();
 if(last.score!==9.5)throw Error('19/20 should score 9.5');
 api.finishQuiz();
 if(api.state().history.filter(h=>h.id===last.id).length!==1)throw Error('Duplicate submission');
-if(!api.exam().includes('class="solution"'))throw Error('Solutions missing after submission');
+if(api.exam().includes('class="solution"')||api.exam().includes('class="question-model"'))throw Error('Exam details opened automatically after submission');
+if(!api.exam().includes('data-action="solution"')||!api.exam().includes('data-action="model"'))throw Error('Missing exam detail controls');
+const submittedQuestion=data.questions.find(q=>q.id===last.ids[0]);
+api.toggleQuestionView(submittedQuestion,true,'solution');
+if(!api.exam().includes('class="solution"'))throw Error('Exam solution not accessible on demand');
+api.toggleQuestionView(submittedQuestion,true,'solution');
+api.toggleQuestionView(submittedQuestion,true,'model');
+if(!api.exam().includes('class="question-model"')||api.exam().includes('class="solution"'))throw Error('Exam model must open independently');
+api.questionViews.clear();
 const old=JSON.parse(JSON.stringify(api.state()));
 old.quiz={id:'legacy',kind:'class',title:'Kiểm tra 15 phút',start:1000,end:901000,ids:data.questions.filter(q=>q.type==='mc').slice(0,8).map(q=>q.id).concat([pvc.id],data.questions.filter(q=>q.type==='num').slice(0,2).map(q=>q.id)),answers:{},submitted:false};
 if(api.normalize(old).quiz?.end!==901000||api.quizConfig('class').weights.num!==2)throw Error('Legacy exam migration');
@@ -201,6 +236,27 @@ for(const id of ['path','builder','reactions','calculator','examples']){
 const partial=lab.normalize({diagnostic:{react:0}});
 const recommendations=lab.plan(partial,{'CD-1':{lastCorrect:false}},[]);
 if(!recommendations.find(r=>r.lesson==='properties').diagWrong||!recommendations.some(r=>r.wrong===1))throw Error('Targeted study plan');
+for(const q of studio.examples){
+ const oldExample={diagnostic:{},examples:{[q.id]:{answer:String(q.answer),checked:true,revealed:3}}};
+ const compact=lab.exampleContent(q,oldExample);
+ if(!compact.includes('>Đúng.</p>')||compact.includes('class="lab-solution"')||compact.includes('class="lab-example-model"'))throw Error('Saved example auto-opened '+q.id);
+ const solution=lab.exampleContent(q,oldExample,{steps:3,model:false});
+ if(!solution.includes('class="lab-solution"')||solution.includes('class="lab-example-model"'))throw Error('Coach details must be independent');
+ const model=lab.exampleContent(q,oldExample,{steps:0,model:true});
+ if(!model.includes('class="lab-example-model"')||model.includes('class="lab-solution"'))throw Error('Coach model must be independent');
+}
+const diag=studio.diagnostic[0], diagState=lab.normalize({diagnostic:{[diag.id]:diag.answer}});
+if(lab.diagnostic(diagState,0).includes(diag.why)||!lab.diagnostic(diagState,0,true).includes(diag.why))throw Error('Diagnostic explanation should require click');
+for(const r of studio.reactions){
+ const compact=lab.reactionFeedback(r.id,r.kind);
+ if(!compact.includes('>Đúng.</p>')||compact.includes('class="lab-before-after"')||compact.includes(r.why))throw Error('Reaction auto-opens details');
+ const wrong=lab.reactionFeedback(r.id,r.kind==='cut'?'keep':'cut');
+ if(!wrong.includes('>Sai.</p>'))throw Error('Reaction wrong feedback');
+ const model=lab.reactionFeedback(r.id,r.kind,{model:true});
+ if(!model.includes('class="lab-before-after"')||model.includes(r.why))throw Error('Reaction model independent');
+ const explanation=lab.reactionFeedback(r.id,r.kind,{detail:true});
+ if(!explanation.includes(r.why)||explanation.includes('class="lab-before-after"'))throw Error('Reaction explanation independent');
+}
 const restoredStudio=api.normalize({version:1,studio:{diagnostic:{start:0},examples:{'n-pvc':{answer:'560',revealed:3,checked:true}}}}).studio;
 if(restoredStudio.diagnostic.start!==0||!lab.checkExample(studio.examples.find(q=>q.id==='n-pvc'),restoredStudio.examples['n-pvc'].answer))throw Error('Studio restore');
 if(!api.home().includes('href="#studio"'))throw Error('Studio not on homepage');
@@ -385,3 +441,5 @@ print("PASS bộ nhớ đệm chứa đủ tệp cục bộ và không có scrip
 
 print("PASS cập nhật chờ nộp đề, giữ thời hạn/đáp án/điểm/lịch sử, không tải lại lặp.")
 print("PASS 19 mô hình SVG 2D và 84 mô hình + giải thích chi tiết từng đáp án / bẫy câu hỏi.")
+
+print("PASS MC chấm ngay Đúng/Sai; lời giải và mô hình mở riêng; đổi đáp án thu gọn; không tự mở sau nộp đề.")

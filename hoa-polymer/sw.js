@@ -1,5 +1,5 @@
 /* HTML ưu tiên bản trên mạng; mã và dữ liệu được ghép theo cùng phiên bản. */
-const RELEASE = "20261130-8";
+const RELEASE = "20261202-10";
 const PREFIX = "hoa-polymer-kntt-";
 const OWN_PREFIX = PREFIX + encodeURIComponent(self.registration.scope) + "-";
 const CACHE = OWN_PREFIX + RELEASE;

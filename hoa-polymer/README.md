@@ -37,3 +37,8 @@ Cập nhật và đường mở trực tiếp:
 - Mỗi câu hỏi trong 84 câu đều có mô hình/sơ đồ trực quan riêng theo dạng bài (cấu tạo 2D, bảng đối chiếu, phân loại, sơ đồ chuỗi tính toán, lưới Đúng/Sai), phân tích chi tiết từng lựa chọn A–D và cảnh báo bẫy hay gặp.
 - Bản đồ 19 polymer hiển thị mô hình 2D tương tác cho phép chuyển nhanh giữa Monomer, Mắt xích [ ]ₙ và Đếm M₀.
 - Chạy thêm `node hoa-polymer/verify_updates.cjs` để kiểm tra tải bản mới, chuyển bộ đệm cũ và bảo toàn dữ liệu.
+Cách hiển thị đáp án:
+- Chọn một đáp án trắc nghiệm khi luyện tập sẽ chấm ngay và chỉ báo Đúng/Sai. Khi chọn sai không tô sẵn phương án đúng.
+- Hai nút “Xem lời giải chi tiết” và “Xem mô hình minh họa” mở độc lập. Đổi đáp án, chuyển trang hoặc tải lại sẽ thu gọn; tiến độ và kết quả vẫn được lưu.
+- Sau khi nộp đề chỉ hiển thị kết quả ngắn cho từng câu; dùng hai nút trên để xem thêm. Đề đang làm không báo đúng/sai trước khi nộp.
+- Câu tự thử trong bài học, câu nền tảng, dự đoán phản ứng và ví dụ tương tác cũng chỉ báo kết quả ngắn. Mô hình không tự mở cùng lời giải.

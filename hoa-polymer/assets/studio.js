@@ -60,17 +60,19 @@
         '</p><div class="actions">' + lessonLink(r.ref) + link(stations[r.station], "#studio?station=" + r.station) +
         link("Luyện phần này", "#practice?topic=" + r.lesson) + '</div></article>').join("") + '</div></section>';
   }
-  function diagnostic(state, index) {
+  function diagnostic(state, index, expanded = false) {
     const q = S.diagnostic[index], chosen = state.diagnostic[q.id];
     const answered = S.diagnostic.filter((q) => state.diagnostic[q.id] !== undefined).length;
     const right = S.diagnostic.filter((q) => state.diagnostic[q.id] === q.answer).length;
     return '<div class="lab-diagnostic-top"><div><span class="eyebrow">Tự kiểm tra nền tảng · khoảng 3 phút</span><h2 tabindex="-1">Bạn đang vướng ở đâu?</h2></div><span class="pill">' + answered + '/8 đã thử · ' + right + ' đúng</span></div>' +
       '<div class="lab-progress" aria-label="Đã thử ' + answered + ' trong 8 câu"><span style="width:' + answered / 8 * 100 + '%"></span></div>' +
       '<fieldset class="checkpoint"><legend>Câu ' + (index + 1) + '/8 · ' + esc(D.lessons.find((l) => l.id === q.topic).title) + '</legend><p>' + esc(q.prompt) + '</p><div class="checkpoint-choices">' +
-      q.choices.map((s, i) => '<button type="button" data-lab-action="diagnose" data-choice="' + i + '" aria-pressed="' + (chosen === i) + '">' + esc(s) + '</button>').join("") + '</div>' +
-      (chosen === undefined ? "" : '<div class="lab-feedback ' + (chosen === q.answer ? "right" : "wrong") + '" role="status"><strong>' + (chosen === q.answer ? "Đúng rồi. " : "Cần xem lại. ") + '</strong>' + esc(q.why) + '<div class="actions">' + lessonLink(q.ref) + '</div></div>') +
-      '</fieldset><div class="actions lab-diagnostic-actions"><button type="button" class="button small" data-lab-action="diag-prev"' + (index === 0 ? " disabled" : "") + '>Câu trước</button><button type="button" class="button primary small" data-lab-action="diag-next"' + (index === 7 ? " disabled" : "") + '>Câu tiếp theo</button><button type="button" class="button text small" data-lab-action="diag-reset">Thử lại từ đầu</button></div>' +
-      (answered === 8 ? '<p class="lab-note">Đã thử đủ 8 câu. Các phần nên ôn nằm bên dưới; bạn có thể quay lại thay đáp án sau khi học.</p>' : "");
+      q.choices.map((text, i) => '<button type="button" data-lab-action="diagnose" data-choice="' + i + '" aria-pressed="' + (chosen === i) + '">' + esc(text) + '</button>').join('') + '</div>' +
+      (chosen === undefined ? '' : '<p class="lab-feedback ' + (chosen === q.answer ? 'right' : 'wrong') + '" role="status">' + (chosen === q.answer ? 'Đúng.' : 'Sai.') + '</p>' +
+        '<button type="button" class="button small" data-lab-action="diag-detail" aria-expanded="' + expanded + '" aria-controls="lab-diagnostic-detail">' + (expanded ? 'Ẩn giải thích chi tiết' : 'Xem giải thích chi tiết') + '</button>' +
+        (expanded ? '<div id="lab-diagnostic-detail" class="lab-takeaway"><p>' + esc(q.why) + '</p><div class="actions">' + lessonLink(q.ref) + '</div></div>' : '')) +
+      '</fieldset><div class="actions lab-diagnostic-actions"><button type="button" class="button small" data-lab-action="diag-prev"' + (index === 0 ? ' disabled' : '') + '>Câu trước</button><button type="button" class="button primary small" data-lab-action="diag-next"' + (index === 7 ? ' disabled' : '') + '>Câu tiếp theo</button><button type="button" class="button text small" data-lab-action="diag-reset">Thử lại từ đầu</button></div>' +
+      (answered === 8 ? '<p class="lab-note">Đã thử đủ 8 câu. Các phần nên ôn nằm bên dưới; bạn có thể quay lại thay đáp án sau khi học.</p>' : '');
   }
   function pathHtml(state, attempts, done) {
     return '<section class="lab-welcome"><span class="eyebrow">Học bằng cách tự thử</span><h2>Hiểu một ý.<br>Thử một việc.<br><span>Tự làm một câu.</span></h2><p>Chưa rõ bắt đầu ở đâu? Làm 8 câu nền tảng bên dưới. Đã biết mình cần gì? Chọn một hoạt động để nhìn cấu tạo, dự đoán và kiểm chứng.</p><div class="actions" style="margin-top:20px"><button type="button" class="button primary" data-lab-action="jump-diagnostic">Thử 8 câu nền tảng</button></div><div class="lab-activity-grid">' +
@@ -126,9 +128,12 @@
     const r = byId(S.reactions, id);
     return '<h3 tabindex="-1">' + esc(r.name) + '</h3><p class="chemical lab-formula">' + esc(r.structure) + '</p><p>' + esc(r.condition) + '</p><p class="lab-predict">Theo bạn, mạch chính biến đổi thế nào?</p><div class="lab-predictions">' + Object.entries(kinds).map(([key, name]) => '<button type="button" class="button" data-lab-action="predict" data-kind="' + key + '" aria-pressed="false">' + name + '</button>').join("") + '</div><div data-reaction-feedback role="status"></div>';
   }
-  function reactionFeedback(id, chosen) {
+  function reactionFeedback(id, chosen, view = {}) {
     const r = byId(S.reactions, id), right = chosen === r.kind;
-    return '<div class="lab-feedback ' + (right ? "right" : "wrong") + '"><strong>' + (right ? "Đúng rồi: " : "Thử nhìn lại liên kết: đáp án là ") + kinds[r.kind] + '.</strong><p>' + esc(r.why) + '</p></div><div class="lab-before-after"><figure><figcaption>Trước phản ứng</figcaption>' + chainDiagram(r.kind, false) + '</figure><figure><figcaption>Sau phản ứng · ' + kinds[r.kind] + '</figcaption>' + chainDiagram(r.kind, true) + '</figure></div><p class="lab-note">Sơ đồ mạch mang tính quy ước, chỉ thể hiện tính liên tục và cầu nối; không mô phỏng cơ chế hay số nguyên tử.</p><div class="lab-takeaway"><h4>Vị trí quyết định: ' + esc(r.target) + '</h4><p class="chemical lab-formula">' + esc(r.equation) + '</p></div><div class="trap"><strong>Chỗ dễ nhầm</strong><p>' + esc(r.trap) + '</p></div>' + related(r.ref);
+    return '<p class="lab-feedback ' + (right ? 'right' : 'wrong') + '" role="status">' + (right ? 'Đúng.' : 'Sai.') + '</p>' +
+      '<div class="actions lab-related"><button type="button" class="button small" data-lab-action="reaction-detail" aria-expanded="' + Boolean(view.detail) + '" aria-controls="lab-reaction-detail">' + (view.detail ? 'Ẩn giải thích chi tiết' : 'Xem giải thích chi tiết') + '</button><button type="button" class="button small" data-lab-action="reaction-model" aria-expanded="' + Boolean(view.model) + '" aria-controls="lab-reaction-model">' + (view.model ? 'Ẩn mô hình minh họa' : 'Xem mô hình minh họa') + '</button></div>' +
+      (view.detail ? '<section id="lab-reaction-detail"><div class="lab-takeaway"><h3>Kết luận: ' + kinds[r.kind] + '</h3><p>' + esc(r.why) + '</p></div><div class="trap"><strong>Chỗ dễ nhầm</strong><p>' + esc(r.trap) + '</p></div>' + related(r.ref) + '</section>' : '') +
+      (view.model ? '<section id="lab-reaction-model"><div class="lab-before-after"><figure><figcaption>Trước phản ứng</figcaption>' + chainDiagram(r.kind, false) + '</figure><figure><figcaption>Sau phản ứng · ' + kinds[r.kind] + '</figcaption>' + chainDiagram(r.kind, true) + '</figure></div><p class="lab-note">Sơ đồ mạch mang tính quy ước, chỉ thể hiện tính liên tục và cầu nối; không mô phỏng cơ chế hay số nguyên tử.</p><div class="lab-takeaway"><h4>Vị trí quyết định: ' + esc(r.target) + '</h4><p class="chemical lab-formula">' + esc(r.equation) + '</p></div></section>' : '');
   }
   function reactionsHtml() {
     return '<section class="lab-intro"><h2>Đừng đoán theo tên phản ứng</h2><p>Đọc cấu tạo, xác định liên kết chịu tác động rồi mới chọn cắt, giữ hay tăng mạch. Bạn có thể thử lại mỗi tình huống nhiều lần.</p></section><section class="card lab-tool"><label class="lab-select-label">Tình huống muốn thử<select id="lab-reaction">' + options(S.reactions, "pmma") + '</select></label><div data-reaction-content>' + reactionContent("pmma") + '</div></section><div class="lab-takeaway"><h3>Ba câu hỏi để tự suy luận</h3><ol><li>Liên kết phản ứng nằm trên mạch chính hay ở nhánh?</li><li>Đường nối các mắt xích có bị đứt không?</li><li>Có tạo cầu nối giữa những mạch khác nhau không?</li></ol></div>';
@@ -225,17 +230,20 @@
   function calculatorHtml() {
     return '<section class="lab-intro"><h2>Đổi dữ kiện, hiểu công thức</h2><p>Thay một số và quan sát cả kết quả lẫn các bước giải. Hãy thử dự đoán trước: tăng nguyên liệu thì sản phẩm tăng hay giảm? Giảm hiệu suất thì phải dùng thêm bao nhiêu monomer?</p></section><section class="card lab-tool"><label class="lab-select-label">Dạng bài muốn khám phá<select id="lab-calculator">' + options(Object.entries(calcFields).map(([id, c]) => ({ id, name: c.name })), "degree") + '</select></label><div data-calc-inputs>' + calcInputs("degree") + '</div><div data-calc-result>' + calcResult("degree", defaults("degree")) + '</div></section>';
   }
-  function exampleContent(q, state) {
-    const a = state.examples[q.id] || { answer: "", revealed: 0, checked: false };
+  function exampleContent(q, state, view = { steps: 0, model: false }) {
+    const a = state.examples[q.id] || { answer: '', revealed: 0, checked: false };
     const right = a.checked && checkExample(q, a.answer);
     return '<div class="lab-example-heading"><span class="eyebrow">' + esc(q.group) + '</span><h3 tabindex="-1">' + esc(q.title) + '</h3></div><p class="lab-example-prompt">' + esc(q.prompt) + '</p>' +
       '<details class="lab-hint"><summary>Gợi ý để tự bắt đầu</summary><p>' + esc(q.hint) + '</p></details><fieldset class="lab-answer"><legend>Tự trả lời trước khi mở lời giải</legend>' +
-      (q.choices ? '<div class="checkpoint-choices">' + q.choices.map((s, i) => '<button type="button" data-lab-action="example-choice" data-choice="' + i + '" aria-pressed="' + (a.answer === String(i)) + '">' + esc(s) + '</button>').join("") + '</div>' : '<label>Đáp án (' + esc(q.unit) + ')<input type="text" inputmode="decimal" autocomplete="off" id="lab-example-answer" value="' + esc(a.answer) + '" placeholder="Nhập một số" aria-describedby="lab-example-answer-help"></label><small id="lab-example-answer-help">Chấp nhận dấu phẩy hoặc dấu chấm. Nhập đúng đơn vị đề hỏi.</small>') +
-      '<div class="actions"><button type="button" class="button primary small" data-lab-action="example-check">Kiểm tra đáp án</button><button type="button" class="button small" data-lab-action="example-reset">Tự giải lại</button></div><div data-example-feedback role="status">' +
-      (a.checked ? '<p class="lab-feedback ' + (right ? "right" : "wrong") + '">' + (right ? "Đúng rồi! Hãy đọc các bước để kiểm tra cách suy luận của mình." : "Chưa đúng. " + esc(q.hint) + " Bạn có thể sửa đáp án hoặc mở thêm một bước.") + '</p>' : "") +
-      '</div></fieldset><section class="lab-solution"><h4 tabindex="-1">Lời giải mở từng bước</h4><ol class="lab-steps">' + q.steps.slice(0, a.revealed).map((s) => '<li>' + esc(s) + '</li>').join("") +
-      '</ol><div class="actions"><button type="button" class="button small" data-lab-action="example-step"' + (a.revealed === q.steps.length ? " disabled" : "") + '>' + (a.revealed === q.steps.length ? "Đã mở đủ các bước" : "Mở bước " + (a.revealed + 1) + "/" + q.steps.length) + '</button><button type="button" class="button text small" data-lab-action="example-all"' + (a.revealed === q.steps.length ? " disabled" : "") + '>Xem toàn bộ cách làm</button></div>' +
-      (a.revealed === q.steps.length ? '<div class="trap"><strong>Nhớ để tránh nhầm</strong><p>' + esc(q.trap) + '</p></div>' + V.render(q.visual) : "") + '</section>' + related(q.ref);
+      (q.choices ? '<div class="checkpoint-choices">' + q.choices.map((text, i) => '<button type="button" data-lab-action="example-choice" data-choice="' + i + '" aria-pressed="' + (a.answer === String(i)) + '">' + esc(text) + '</button>').join('') + '</div>' : '<label>Đáp án (' + esc(q.unit) + ')<input type="text" inputmode="decimal" autocomplete="off" id="lab-example-answer" value="' + esc(a.answer) + '" placeholder="Nhập một số" aria-describedby="lab-example-answer-help"></label><small id="lab-example-answer-help">Chấp nhận dấu phẩy hoặc dấu chấm. Nhập đúng đơn vị đề hỏi.</small>') +
+      '<div class="actions">' + (q.choices ? '' : '<button type="button" class="button primary small" data-lab-action="example-check">Kiểm tra đáp án</button>') + '<button type="button" class="button small" data-lab-action="example-reset">Tự giải lại</button></div><div data-example-feedback role="status">' +
+      (a.checked ? '<p class="lab-feedback ' + (right ? 'right' : 'wrong') + '">' + (right ? 'Đúng.' : 'Sai.') + '</p>' : '') + '</div></fieldset>' +
+      '<div class="actions lab-example-toggles"><button type="button" class="button small" data-lab-action="example-step"' + (view.steps === q.steps.length ? ' disabled' : '') + '>' + (view.steps === q.steps.length ? 'Đã mở đủ các bước' : 'Mở bước ' + (view.steps + 1) + '/' + q.steps.length) + '</button>' +
+      '<button type="button" class="button small" data-lab-action="example-all" aria-expanded="' + (view.steps > 0) + '" aria-controls="lab-example-solution">' + (view.steps === q.steps.length ? 'Ẩn lời giải chi tiết' : 'Xem lời giải chi tiết') + '</button>' +
+      '<button type="button" class="button small" data-lab-action="example-model" aria-expanded="' + view.model + '" aria-controls="lab-example-model">' + (view.model ? 'Ẩn mô hình minh họa' : 'Xem mô hình minh họa') + '</button></div>' +
+      (view.steps ? '<section class="lab-solution" id="lab-example-solution"><h4 tabindex="-1">Lời giải mở từng bước</h4><ol class="lab-steps">' + q.steps.slice(0, view.steps).map((text) => '<li>' + esc(text) + '</li>').join('') + '</ol>' + (view.steps === q.steps.length ? '<div class="trap"><strong>Nhớ để tránh nhầm</strong><p>' + esc(q.trap) + '</p></div>' : '') + '</section>' : '') +
+      (view.model ? '<section class="lab-example-model" id="lab-example-model">' + V.render(q.visual) + '</section>' : '') +
+      (view.steps || view.model ? '<div class="lab-example-related">' + related(q.ref) + '</div>' : '');
   }
   function exampleProgress(state) {
     return S.examples.filter((q) => state.examples[q.id]?.checked && checkExample(q, state.examples[q.id].answer)).length + '/18 ví dụ đã trả lời đúng gần nhất';
@@ -254,6 +262,7 @@
     const box = root.querySelector("[data-studio-root]");
     if (!box) return;
     let joined = false, diagIndex = Math.max(0, S.diagnostic.findIndex((q) => state.diagnostic[q.id] === undefined));
+    let diagExpanded = false, reactionChoice = null, reactionView = {}, exampleView = { steps: 0, model: false };
     const one = (selector) => box.querySelector(selector);
     const updateBuilder = () => {
       one("#lab-count-label").textContent = one("#lab-count").value;
@@ -264,7 +273,7 @@
       one("[data-calc-result]").innerHTML = calcResult(one("#lab-calculator").value, raw);
     };
     const updateDiagnostic = (choice) => {
-      one("[data-diagnostic-content]").innerHTML = diagnostic(state, diagIndex);
+      one("[data-diagnostic-content]").innerHTML = diagnostic(state, diagIndex, diagExpanded);
       one("[data-study-plan]").innerHTML = studyPlan(state, attempts, done);
       const focus = choice === undefined ? one("[data-diagnostic-content] h2") : one('[data-lab-action="diagnose"][data-choice="' + choice + '"]');
       focus.focus({ preventScroll: true });
@@ -273,12 +282,12 @@
     const exampleState = () => state.examples[currentExample().id] ||= { answer: "", revealed: 0, checked: false };
     const updateExample = (focus = true, selector = "h3") => {
       const content = one("[data-example-content]");
-      content.innerHTML = exampleContent(currentExample(), state);
+      content.innerHTML = exampleContent(currentExample(), state, exampleView);
       V.mount(content);
       one("[data-example-progress]").textContent = exampleProgress(state);
       if (focus) {
         let target = content.querySelector(selector);
-        if (target?.disabled) target = content.querySelector(".lab-solution h4");
+        if (target?.disabled) target = content.querySelector(".lab-solution h4") || content.querySelector("h3");
         target?.focus({ preventScroll: true });
       }
     };
@@ -287,7 +296,13 @@
       if (el.id === "lab-count") updateBuilder();
       if (el.matches("input[data-calc-field]")) updateCalc();
       if (el.id === "lab-example-answer") {
-        const a = exampleState(); a.answer = el.value; a.checked = false; save();
+        const a = exampleState(); a.answer = el.value; a.checked = false; a.revealed = 0;
+        exampleView = { steps: 0, model: false }; save();
+        for (const selector of ["#lab-example-solution", "#lab-example-model", ".lab-example-related"]) one(selector)?.remove();
+        const step = one('[data-lab-action="example-step"]'); step.disabled = false; step.textContent = "Mở bước 1/3";
+        for (const [action, label] of [["example-all", "Xem lời giải chi tiết"], ["example-model", "Xem mô hình minh họa"]]) {
+          const button = one('[data-lab-action="' + action + '"]'); button.textContent = label; button.setAttribute("aria-expanded", "false");
+        }
         one("[data-example-feedback]").textContent = "";
         one("[data-example-progress]").textContent = exampleProgress(state);
       }
@@ -296,12 +311,13 @@
       const el = event.target;
       if (el.id === "lab-monomer") updateBuilder();
       if (el.id === "lab-condensation") one("[data-condensation-result]").innerHTML = condensationResult(el.value);
-      if (el.id === "lab-reaction") one("[data-reaction-content]").innerHTML = reactionContent(el.value);
+      if (el.id === "lab-reaction") { reactionChoice = null; reactionView = {}; one("[data-reaction-content]").innerHTML = reactionContent(el.value); }
       if (el.id === "lab-calculator") {
         one("[data-calc-inputs]").innerHTML = calcInputs(el.value); updateCalc();
       } else if (el.matches("select[data-calc-field]")) updateCalc();
-      if (el.id === "lab-example") updateExample(false);
+      if (el.id === "lab-example") { exampleView = { steps: 0, model: false }; updateExample(false); }
       if (el.id === "lab-example-group") {
+        exampleView = { steps: 0, model: false };
         one("#lab-example").innerHTML = options(S.examples.filter((q) => !el.value || q.group === el.value), "", (q) => q.title);
         updateExample(false);
       }
@@ -319,34 +335,52 @@
         b.textContent = joined ? "Xem lại monomer ban đầu" : "Cho monomer nối mạch"; updateBuilder();
       }
       if (action === "diagnose") {
+        diagExpanded = false;
         const choice = Number(b.dataset.choice); state.diagnostic[S.diagnostic[diagIndex].id] = choice; save(); updateDiagnostic(choice);
       }
       if (action === "diag-next" || action === "diag-prev") {
+        diagExpanded = false;
         diagIndex = Math.max(0, Math.min(7, diagIndex + (action === "diag-next" ? 1 : -1))); updateDiagnostic();
       }
-      if (action === "diag-reset") { state.diagnostic = {}; diagIndex = 0; save(); updateDiagnostic(); }
+      if (action === "diag-reset") { state.diagnostic = {}; diagIndex = 0; diagExpanded = false; save(); updateDiagnostic(); }
+      if (action === "diag-detail") {
+        diagExpanded = !diagExpanded; updateDiagnostic();
+        one('[data-lab-action="diag-detail"]').focus({ preventScroll: true });
+      }
       if (action === "predict") {
         box.querySelectorAll('[data-lab-action="predict"]').forEach((p) => p.setAttribute("aria-pressed", p === b));
-        one("[data-reaction-feedback]").innerHTML = reactionFeedback(one("#lab-reaction").value, b.dataset.kind);
+        reactionChoice = b.dataset.kind; reactionView = {};
+        one("[data-reaction-feedback]").innerHTML = reactionFeedback(one("#lab-reaction").value, reactionChoice, reactionView);
+      }
+      if (action === "reaction-detail" || action === "reaction-model") {
+        const key = action === "reaction-detail" ? "detail" : "model";
+        reactionView[key] = !reactionView[key];
+        one("[data-reaction-feedback]").innerHTML = reactionFeedback(one("#lab-reaction").value, reactionChoice, reactionView);
+        one('[data-lab-action="' + action + '"]').focus({ preventScroll: true });
       }
       if (action.startsWith("example-")) {
         const q = currentExample(), a = exampleState();
-        if (action === "example-choice") { a.answer = b.dataset.choice; a.checked = false; }
-        if (action === "example-reset") state.examples[q.id] = { answer: "", revealed: 0, checked: false };
-        if (action === "example-step") a.revealed = Math.min(q.steps.length, a.revealed + 1);
-        if (action === "example-all") a.revealed = q.steps.length;
+        if (action === "example-choice") {
+          a.answer = b.dataset.choice; a.checked = true; a.revealed = 0; exampleView = { steps: 0, model: false };
+        }
+        if (action === "example-reset") { state.examples[q.id] = { answer: "", revealed: 0, checked: false }; exampleView = { steps: 0, model: false }; }
+        if (action === "example-step") exampleView.steps = Math.min(q.steps.length, exampleView.steps + 1);
+        if (action === "example-all") exampleView.steps = exampleView.steps === q.steps.length ? 0 : q.steps.length;
+        if (action === "example-model") exampleView.model = !exampleView.model;
+        a.revealed = exampleView.steps;
         if (action === "example-check") {
           if (a.answer.trim() === "" || (!q.choices && !Number.isFinite(number(a.answer)))) {
             one("[data-example-feedback]").innerHTML = '<p class="lab-feedback wrong">' + (q.choices ? "Chọn một đáp án trước khi kiểm tra." : "Nhập một số hợp lệ trước khi kiểm tra.") + '</p>'; return;
           }
           a.checked = true;
-          if (checkExample(q, a.answer)) a.revealed = q.steps.length;
+          a.revealed = 0; exampleView = { steps: 0, model: false };
         }
         if (action === "example-next") {
+          exampleView = { steps: 0, model: false };
           const select = one("#lab-example"); select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
         }
         save();
-        const selector = action === "example-choice" ? '[data-lab-action="example-choice"][data-choice="' + b.dataset.choice + '"]' : action === "example-step" || action === "example-all" ? '[data-lab-action="' + action + '"]' : "h3";
+        const selector = action === "example-choice" ? '[data-lab-action="example-choice"][data-choice="' + b.dataset.choice + '"]' : ["example-step", "example-all", "example-model"].includes(action) ? '[data-lab-action="' + action + '"]' : "h3";
         updateExample(true, selector);
       }
     });
