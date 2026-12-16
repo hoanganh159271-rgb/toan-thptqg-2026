@@ -5,39 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Không gian Học tập Toán THPTQG 2026 — GDPT 2018</title>
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/home.css">
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="topbar-brand">
-        <h1>Không gian Ôn thi Toán THPTQG 2026</h1>
-      </div>
-      <div class="topbar-actions">
-        <button class="btn btn-sm" type="button" id="btnExportJson">Xuất JSON</button>
-        <label class="btn btn-sm" style="cursor: pointer;">
-          Nhập JSON
-          <input type="file" id="inpImportJson" accept=".json" style="display: none;">
-        </label>
-        <button class="btn btn-sm" type="button" data-theme-toggle>Chế độ Tối</button>
+<body class="study home">
+  <header class="mast">
+    <div class="shell spread">
+      <a class="logo" href="./index.html"><span class="mark">∫</span>Toán 12</a>
+      <nav aria-label="Mục chính">
+        <a href="#thi-thu">Thi thử</a>
+        <a href="#chu-de">Chủ đề</a>
+        <a href="#truc-quan">Mô phỏng</a>
+        <a href="#nhat-ky">Nhật ký lỗi</a>
+      </nav>
+      <div class="bar-tools">
+        <details id="backup">
+          <summary data-icon="folder">Dữ liệu</summary>
+          <div>
+            <button class="btn" type="button" id="btnExportJson">Xuất JSON</button>
+            <label class="btn">Nhập JSON<input type="file" id="inpImportJson" accept=".json" class="visually-hidden"></label>
+          </div>
+        </details>
+        <button type="button" data-theme-toggle>Chế độ tối</button>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- Tổng quan nhanh & Hành động chính -->
-    <section class="section">
+  <main class="shell">
+    <section class="spot">
+      <div class="spot-text">
+        <div class="eyebrow" data-icon="book">Chuyên đề Giải tích</div>
+        <h1>Nguyên hàm <span>&amp;</span> Tích phân</h1>
+        <p>Từ bảng nguyên hàm đến cách tính diện tích, thể tích và quãng đường. Kéo thanh trượt để xem mỗi công thức hoạt động thế nào.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./nguyen-ham-tich-phan/index.html"><span id="learnLabel">Bắt đầu học</span><span data-icon="next"></span></a>
+          <a class="btn" href="./nguyen-ham-tich-phan/index.html#luyen-tap" data-icon="pen">Luyện tập</a>
+        </div>
+        <a href="./nguyen-ham-tich-phan/index.html#tien-do" id="chapterState" hidden></a>
+      </div>
+      <div class="hero-art">
+        <canvas id="areaArt" role="img" aria-label="Diện tích dưới đồ thị f dương từ a đến b bằng tích phân của f trên đoạn này"></canvas>
+      </div>
+      <div class="shortcuts">
+        <a href="./nguyen-ham-tich-phan/index.html#bai-hoc"><span data-icon="book"></span><b>10 bài học</b><small>20 ví dụ có hướng dẫn</small><i data-icon="arrow"></i></a>
+        <a href="./nguyen-ham-tich-phan/index.html#cong-thuc"><span data-icon="sigma"></span><b>Tra công thức</b><small>50 công thức và quy tắc</small><i data-icon="arrow"></i></a>
+        <a href="./nguyen-ham-tich-phan/index.html#mo-phong/4"><span data-icon="plot"></span><b>10 mô phỏng</b><small>Đồ thị và khối xoay</small><i data-icon="arrow"></i></a>
+        <a href="./nguyen-ham-tich-phan/index.html#luyen-tap"><span data-icon="pen"></span><b>80 bài tập</b><small>Nhận biết đến vận dụng</small><i data-icon="arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="section" id="thi-thu">
       <div class="section-head">
         <div>
-          <h2>Trung tâm Ma trận 22 câu • 34 lệnh hỏi • 90 phút</h2>
-          <p>Khóa chặt cấu trúc GDPT 2018 (3,0đ TN + 4,0đ Đúng/Sai lũy tiến + 3,0đ Trả lời ngắn). Hoạt động 100% ngoại tuyến.</p>
+          <h2>Phòng thi thử THPT 2026</h2>
+          <p>22 câu · 34 lệnh hỏi · 90 phút</p>
         </div>
         <div class="tag-row">
-          <a class="btn btn-primary" href="luyen_tap/phong_thi_toan.html?mode=full">Mở Phòng thi 90 phút</a>
-          <a class="btn" href="luyen_tap/phong_thi_toan.html?mode=mhh">Luyện 4 câu Mô hình hóa</a>
-          <a class="btn" href="luyen_tap/chuyen_de_tln.html">Chuyên đề TLN Vận dụng</a>
+          <a class="btn btn-primary" href="luyen_tap/phong_thi_toan.html?mode=full" data-icon="clock">Thi thử 90 phút</a>
+          <a class="btn" href="luyen_tap/phong_thi_toan.html?mode=mhh">Luyện mô hình hóa</a>
+          <a class="btn" href="luyen_tap/chuyen_de_tln.html">Trả lời ngắn</a>
         </div>
       </div>
+
 
       <div class="grid grid-4">
         <div class="card">
@@ -46,19 +76,19 @@
           <div class="stat-sub" id="statExamCount">Chưa có bài thi đã nộp</div>
         </div>
         <div class="card">
-          <div class="stat-label">Tiến độ 5 Chủ đề</div>
+          <div class="stat-label">Chủ đề đã học</div>
           <div class="stat-value" id="statTopicProgress">0 / 5</div>
           <div class="progress-track" style="margin-top: 10px;">
             <div class="progress-fill" id="statTopicBar" style="width: 0%;"></div>
           </div>
         </div>
         <div class="card">
-          <div class="stat-label">Nhật ký lỗi cần vá</div>
+          <div class="stat-label">Lỗi đã ghi</div>
           <div class="stat-value" id="statErrorCount">0</div>
           <div class="stat-sub" id="statRepeatWarn">Chưa có lỗi lặp &ge; 2 lần</div>
         </div>
         <div class="card">
-          <div class="stat-label">Thang điểm chuẩn 2026</div>
+          <div class="stat-label">Thang điểm</div>
           <div class="stat-value">10,00</div>
           <div class="stat-sub">12 TN (3đ) + 4 ĐS (4đ) + 6 TLN (3đ)</div>
         </div>
@@ -75,7 +105,7 @@
       </div>
       <div class="grid grid-2">
         <article class="card school-pack">
-          <h3>Bộ A · Tối ưu và xác suất có điều kiện</h3>
+          <h3><span>A</span> Tối ưu và xác suất có điều kiện</h3>
           <p>Thử sức với ngân sách quảng cáo, bài toán ghép tem và 32 đèn trên đa giác đều của Nguyễn Khuyến – Lê Thánh Tông.</p>
           <div class="tag-row">
             <a class="btn btn-sm btn-primary" href="luyen_tap/phong_thi_toan.html?mode=truong_a">Luyện 8 câu bộ A</a>
@@ -83,7 +113,7 @@
           </div>
         </article>
         <article class="card school-pack">
-          <h3>Bộ B · Hàm hợp và mô hình không gian</h3>
+          <h3><span>B</span> Hàm hợp và mô hình không gian</h3>
           <p>Khảo sát cực trị của hàm hợp, chọn tuyến cáp ra đảo và xác định hình chiếu của một điểm trên màn.</p>
           <div class="tag-row">
             <a class="btn btn-sm btn-primary" href="luyen_tap/phong_thi_toan.html?mode=truong_b">Luyện 8 câu bộ B</a>
@@ -94,10 +124,10 @@
     </section>
 
     <!-- Ma trận 5 Chủ đề -->
-    <section class="section">
+    <section class="section" id="chu-de">
       <div class="section-head">
         <div>
-          <h2>Ma trận tiến độ 5 Chủ đề (34 lệnh hỏi)</h2>
+          <h2>5 chủ đề trong đề thi thử</h2>
           <p>Đánh dấu chủ đề đã nắm vững lý thuyết, mở kho kiến thức chuẩn hoặc vào phòng luyện riêng theo từng chủ đề.</p>
         </div>
         <a class="btn btn-sm" href="tai_lieu.html?doc=luyen_tap/kho_mhh_van_dung.md">Mở Kho rèn Mô hình hóa</a>
@@ -120,12 +150,12 @@
       </div>
     </section>
 
-    <!-- 4 Phòng Trực Quan Hóa HTML5 Canvas -->
-    <section class="section">
+    <!-- Phòng mô phỏng -->
+    <section class="section" id="truc-quan">
       <div class="section-head">
         <div>
-          <h2>4 Phòng Trực Quan Hóa HTML5 Canvas</h2>
-          <p>Chạy thuần ngoại tuyến, hỗ trợ kéo thanh trượt và xoay 3D trực tiếp bằng chuột, ngón tay hoặc bút cảm ứng.</p>
+          <h2>Phòng mô phỏng</h2>
+          <p>Kéo thanh trượt hoặc xoay mô hình bằng chuột, ngón tay hay bút cảm ứng.</p>
         </div>
       </div>
 
@@ -176,11 +206,11 @@
       </div>
     </section>
 
-    <!-- Chuyên đề Trọng tâm: Trả lời ngắn Mức Vận dụng (PDF 2026) -->
+    <!-- Luyện trả lời ngắn -->
     <section class="section">
       <div class="section-head">
         <div>
-          <h2>Chuyên đề Trọng tâm: Trả lời ngắn Mức Vận dụng (PDF 2026)</h2>
+          <h2>Luyện trả lời ngắn</h2>
           <p>Hệ thống 4 câu Vận dụng (C1–C4), 2 câu Hiểu (C5–C6), 14 ví dụ tương tác, 2 đề tự luyện và Tuyển tập 20 câu Đề "HOT" 2026.</p>
         </div>
       </div>
@@ -255,12 +285,12 @@
     </section>
 
     <!-- Bản đồ Điểm yếu theo Năng lực & Nhật ký lỗi -->
-    <section class="section">
+    <section class="section" id="nhat-ky">
       <div class="grid grid-2">
         <div class="card">
           <div class="section-head" style="margin-bottom: 12px;">
             <div>
-              <h3>Bản đồ Điểm yếu theo 3 Năng lực</h3>
+              <h3>Kết quả theo năng lực</h3>
               <p>Tổng hợp từ bài thi gần nhất và số lượt mắc lỗi theo TD / GQ / MHH.</p>
             </div>
           </div>
@@ -298,8 +328,8 @@
 
     <!-- Tham khảo 7 lệnh tắt mở rộng -->
     <section class="section">
-      <div class="card">
-        <h3 style="margin-bottom: 10px;">7 Lệnh tắt điều khiển (chi tiết trong AGENT_RULES.md)</h3>
+      <details class="card">
+        <summary>7 lệnh tắt khi ôn Toán</summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -319,11 +349,13 @@
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
     </section>
   </main>
 
   <script src="assets/common.js"></script>
+  <script src="assets/study.js"></script>
+  <script src="assets/home.js"></script>
   <script>
     (function () {
       'use strict';
@@ -331,8 +363,15 @@
       var M = window.TOAN_MATRIX;
       C.initTheme();
 
+      function safeText(value) {
+        var text = document.createElement('span');
+        text.textContent = String(value == null ? '' : value);
+        return text.innerHTML.replace(/"/g, '&quot;');
+      }
+
       function renderDashboard() {
         var store = C.loadStore();
+        window.updateChapterState();
         var lastExam = store.examHistory[0] || null;
 
         // Thống kê đầu trang
@@ -357,8 +396,8 @@
         var rep = C.getRepeatedErrorCounts();
         var repeatedKeys = Object.keys(rep).filter(function (k) { return rep[k] >= 2; });
         document.getElementById('statRepeatWarn').textContent = repeatedKeys.length
-          ? ('Cảnh báo lặp >= 2 lần: ' + repeatedKeys[0])
-          : 'Chưa có lỗi lặp >= 2 lần';
+          ? ('Cảnh báo lặp ≥ 2 lần: ' + repeatedKeys[0])
+          : 'Chưa có lỗi lặp ≥ 2 lần';
 
         // Bảng 5 chủ đề
         var tbody = document.getElementById('matrixTableBody');
@@ -418,17 +457,19 @@
           errListEl.innerHTML = '<div class="notice">Chưa có lỗi sai nào được ghi nhận. Khi làm đề trong Phòng thi, bạn có thể bấm "Đẩy vào Nhật ký lỗi" ở từng câu sai.</div>';
         } else {
           errListEl.innerHTML = store.errorLogs.slice(0, 6).map(function (it) {
+            var calculus = /^TP-([0-9]{2,3})$/.exec(it.ma_lenh);
+            var review = calculus ? '<a class="btn btn-sm" href="./nguyen-ham-tich-phan/index.html#luyen-tap/' + calculus[1] + '">Luyện lại</a>' : '';
             return '<div class="ds-row">' +
               '<div class="ds-text">' +
                 '<div class="tag-row" style="margin-bottom:4px;">' +
-                  '<span class="badge badge-err">' + it.nhom_loi + '</span>' +
-                  '<span class="badge badge-accent">' + it.ma_lenh + '</span>' +
-                  '<span class="badge">' + it.cap_do + '</span>' +
-                  '<span class="badge badge-info">' + it.nang_luc + '</span>' +
+                  '<span class="badge badge-err">' + safeText(it.nhom_loi) + '</span>' +
+                  '<span class="badge badge-accent">' + safeText(it.ma_lenh) + '</span>' +
+                  '<span class="badge">' + safeText(it.cap_do) + '</span>' +
+                  '<span class="badge badge-info">' + safeText(it.nang_luc) + '</span>' +
                 '</div>' +
-                '<div>' + it.tom_tat + (it.ghi_chu ? ' — <span class="muted">' + it.ghi_chu + '</span>' : '') + '</div>' +
+                '<div>' + safeText(it.tom_tat) + (it.ghi_chu ? ' — <span class="muted">' + safeText(it.ghi_chu) + '</span>' : '') + '</div>' +
               '</div>' +
-              '<button type="button" class="btn btn-sm" data-del-err="' + it.id + '">Xóa</button>' +
+              review + '<button type="button" class="btn btn-sm" data-del-err="' + safeText(it.id) + '">Xóa</button>' +
             '</div>';
           }).join('');
 
@@ -457,6 +498,9 @@
         box.value = C.exportErrorLogsMarkdown();
       });
 
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) renderDashboard();
+      });
       renderDashboard();
     })();
   </script>

@@ -1,6 +1,6 @@
 /* Service Worker — Hỗ trợ dùng offline sau lần tải đầu tiên qua Internet */
 const CACHE_PREFIX = 'toan-thptqg-2026-v';
-const CACHE_NAME = CACHE_PREFIX + '6';
+const CACHE_NAME = CACHE_PREFIX + '7';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,22 @@ const ASSETS = [
   './manifest.json',
   './ma_tran_de_2026.json',
   './assets/style.css',
+  './assets/study.css',
+  './assets/study.js',
+  './assets/home.css',
+  './assets/home.js',
+  './hoa-polymer/assets/fonts.css',
+  './hoa-polymer/assets/dm-sans-0.ttf',
+  './hoa-polymer/assets/dm-sans-1.ttf',
+  './hoa-polymer/assets/dm-sans-2.ttf',
+  './hoa-polymer/assets/dm-sans-3.ttf',
+  './nguyen-ham-tich-phan/',
+  './nguyen-ham-tich-phan/index.html',
+  './nguyen-ham-tich-phan/chapter.css',
+  './nguyen-ham-tich-phan/chapter.js',
+  './nguyen-ham-tich-phan/lessons.js',
+  './nguyen-ham-tich-phan/questions.js',
+  './nguyen-ham-tich-phan/plots.js',
   './assets/common.js',
   './assets/docs_data.js',
   './luyen_tap/data_de_mau.js',

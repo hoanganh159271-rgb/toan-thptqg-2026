@@ -1,0 +1,66 @@
+/* Kiểu chung cho trang chủ và chuyên đề. Phông chữ có sẵn trong kho, dùng được ngoại tuyến. */
+@import url("../hoa-polymer/assets/fonts.css");
+.study {
+  --font-sans:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --ink:#163047; --ink-muted:#536879; --bg:#f5f8fa; --surface-alt:#f0f5f7;
+  --accent:#06776c; --accent-hover:#075f58; --accent-subtle:#e0f4ee;
+  --border:#dce5ea; --border-strong:#c4d2db; --warm:#af4816;
+  --paper:#f8fbfc; --sky:#3765b1; --mist:#eaf1fc;
+  --shadow-sm:0 2px 5px #172b4210;
+  --radius-md:16px; --radius-sm:10px;
+  font-family:var(--font-sans);
+  line-height:1.55;
+}
+[data-theme=dark] .study {
+  --ink:#eef6fb; --ink-muted:#adbecb; --bg:#101c25; --surface:#172832;
+  --surface-alt:#213644; --paper:#12232e; --accent:#68e1ca; --accent-hover:#9df3de;
+  --accent-subtle:#183f40; --border:#2a414e; --border-strong:#466070;
+  --warm:#ffb28d; --sky:#a9caff; --mist:#203956; --shadow-sm:none;
+  color-scheme:dark;
+}
+.study :focus-visible {outline:3px solid var(--sky);outline-offset:3px}
+.study :is(h1,h2,h3,h4){font-weight:700}
+.study :is(button,select,input){font-family:inherit}
+.study button:disabled {cursor:default}
+.study .btn{font-weight:650;white-space:normal;line-height:1.35;text-align:center;max-width:100%}
+.study .btn-sm {min-height:40px}
+.shell {width:min(1280px,94%);margin:auto}
+main.shell{padding:0 0 60px}
+.spread,.actions,.logo,.back,.bar-tools,.text-link,.small-icon,.mast .shell,.eyebrow {
+  display:flex;align-items:center;gap:10px
+}
+.spread {justify-content:space-between;flex-wrap:wrap}
+.actions {flex-wrap:wrap}
+.mast {background:var(--surface);border-bottom:1px solid var(--border)}
+.mast .shell {min-height:68px;gap:24px;flex-wrap:nowrap}
+.logo {font-size:1.34rem;letter-spacing:-.7px;font-weight:700;color:var(--ink);flex-shrink:0}
+.logo:hover,.back:hover,.text-link:hover {text-decoration:none}
+.mark {width:37px;height:37px;display:grid;place-content:center;background:var(--accent);color:var(--accent-ink);border-radius:11px;font:italic bold 29px/1 Georgia,serif;box-shadow:inset 0 -3px #0001}
+.back {padding-left:22px;border-left:1px solid var(--border-strong);color:var(--ink-muted);font-size:.94rem;gap:6px;font-weight:600}
+.back span{display:flex}
+.bar-tools {margin-left:auto;gap:4px}
+.bar-tools button,.small-icon,.text-link,.study .mode {
+  border:0;background:none;cursor:pointer;font-size:.94rem;font-weight:650;color:var(--accent);
+  justify-content:center;line-height:1.35;min-height:40px;padding:6px 2px
+}
+.bar-tools button,.small-icon {border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-muted);padding:0;width:40px}
+.bar-tools button:disabled{opacity:.45}
+.bar-tools button:hover,.small-icon:hover {background:var(--surface-alt);text-decoration:none}
+.bar-tools [data-theme-toggle]{background:var(--surface-alt);margin-left:8px;color:var(--ink)}
+.text-link:hover {color:var(--accent-hover)}
+.ico {flex:none;vertical-align:middle}
+.eyebrow {font-size:.8rem;text-transform:uppercase;letter-spacing:1.05px;font-weight:700;color:var(--accent)}
+.eyebrow b{color:var(--border-strong)}
+.visually-hidden {position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.study [hidden]{display:none!important}
+@media(max-width:650px) {
+  .mast .shell{min-height:58px;gap:12px}
+  .shell{width:calc(100% - 28px)}
+  .logo{font-size:1.17rem;gap:7px}.mark{width:32px;height:32px;font-size:24px}
+  .back{padding-left:10px;font-size:.86rem}
+  .bar-tools{gap:0}
+  .bar-tools button{width:36px}
+  .bar-tools [data-theme-toggle]{margin-left:2px}
+  .back span{display:none}
+}
+@media(max-width:370px){.back{display:none}.shell{width:calc(100% - 20px)}}

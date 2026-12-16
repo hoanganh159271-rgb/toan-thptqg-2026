@@ -84,8 +84,15 @@
       version: 1,
       topicDone: { '1': false, '2': false, '3': false, '4': false, '5': false },
       examHistory: [],
+      calculus: {},
       errorLogs: []
     };
+  }
+
+  // Giữ tiến độ chuyên đề khi mở phòng thi cũ hoặc nhập bản sao lưu trước khi có chuyên đề.
+  function readCalculus(parsed) {
+    var item = parsed.calculus;
+    return item && typeof item === 'object' && !Array.isArray(item) ? item : {};
   }
 
   function loadStore() {
@@ -98,6 +105,7 @@
         version: 1,
         topicDone: Object.assign(base.topicDone, parsed.topicDone || {}),
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+        calculus: readCalculus(parsed),
         errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : []
       };
     } catch (e) {
@@ -205,9 +213,10 @@
           version: 1,
           topicDone: Object.assign(base.topicDone, parsed.topicDone || {}),
           examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+          calculus: parsed.calculus == null ? loadStore().calculus : readCalculus(parsed),
           errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : []
         };
-        saveStore(merged);
+        if (!saveStore(merged)) throw new Error('Không thể lưu dữ liệu vào trình duyệt.');
         if (typeof callback === 'function') callback(null, merged);
       } catch (err) {
         if (typeof callback === 'function') callback(err);
