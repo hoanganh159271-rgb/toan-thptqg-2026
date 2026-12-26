@@ -1,6 +1,6 @@
 /* Service Worker — Hỗ trợ dùng offline sau lần tải đầu tiên qua Internet */
 const CACHE_PREFIX = 'toan-thptqg-2026-v';
-const CACHE_NAME = CACHE_PREFIX + '10';
+const CACHE_NAME = CACHE_PREFIX + '11';
 const ASSETS = [
   './',
   './index.html',

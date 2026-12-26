@@ -17,7 +17,7 @@
 #panel {display:flex;flex-direction:column;gap:13px;position:sticky;top:16px;max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px);padding:16px 0 10px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
 #panel>.spread {padding:0 15px;gap:4px}
 #panel h2 {flex:1}
-#collection {margin:0 13px;min-height:42px;min-width:0;padding:6px 9px;border-radius:10px;border:1px solid var(--border);background:var(--accent-subtle);color:var(--accent);font:inherit;font-size:.94rem;font-weight:650}
+#collection {width:calc(100% - 26px);margin:0 13px;min-height:42px;min-width:0;padding:6px 9px;border-radius:10px;border:1px solid var(--border);background:var(--accent-subtle);color:var(--accent);font:inherit;font-size:.94rem;font-weight:650}
 #collection option {background:var(--surface);color:var(--ink)}
 #origin {font-size:.89rem;color:var(--ink-muted);line-height:1.5;margin-top:10px}
 #pdf {white-space:nowrap;flex:none}
