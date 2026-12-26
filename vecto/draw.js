@@ -347,7 +347,10 @@
       }
     }
 
-    if(id==='radar')radar();
+    if(lab.paint){
+      lab.paint(s,{W,H,view,fit,space,line,path,arrow,circle,point,label,plane,text,dash,
+        ink,muted,teal,blue,orange,gray,red,back});
+    } else if(id==='radar')radar();
     else if(lab.motion)motion();
     else if(lab.altitude)altitude();
     else if(lab.track)track();

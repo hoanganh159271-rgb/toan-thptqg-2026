@@ -16,7 +16,7 @@
       <a class="logo" href="../index.html" aria-label="Toán 12 · Về trang chủ"><span class="mark">∫</span>Toán 12</a>
       <span class="back">Vectơ và hình học không gian</span>
       <div class="bar-tools">
-        <div id="score"><span id="done"></span><progress id="progress" value="0" max="35" aria-label="Số bài đã làm đúng"></progress></div>
+        <div id="score"><span id="done"></span><progress id="progress" value="0" max="50" aria-label="Số bài đã làm đúng"></progress></div>
         <button data-theme-toggle aria-label="Đổi giao diện"></button>
       </div>
     </div>
@@ -30,6 +30,11 @@
           <button id="gallery" class="text-link" data-icon="folder">13 phiếu</button>
           <button id="dismiss" class="small-icon mobile" data-icon="close" aria-label="Đóng danh sách"></button>
         </div>
+        <select id="collection" aria-label="Chọn bộ bài hoặc tỉnh, thành">
+          <option value="">Tất cả 50 bài</option>
+          <option value="de">Đề tỉnh, thành · 17 câu</option>
+          <option value="anh">13 phiếu từ ảnh · 32 câu</option>
+        </select>
         <label class="search" data-icon="search"><input type="search" id="search" placeholder="Tìm câu, dạng bài…" aria-label="Tìm theo tên, dạng hoặc số câu"></label>
         <div class="filters" aria-label="Lọc bài">
           <button data-status="all" aria-pressed="true">Tất cả</button>
@@ -56,8 +61,10 @@
         <section class="card" id="paper" aria-label="Đề bài và câu trả lời">
           <div class="spread">
             <div class="tags"><strong id="ref"></strong><span id="difficulty"></span></div>
+            <a class="text-link" id="pdf" hidden target="_blank" rel="noopener noreferrer">Đề gốc ↗</a>
             <button class="text-link" id="photo" data-icon="book">Xem phiếu</button>
           </div>
+          <p id="origin" hidden></p>
           <div class="prose">
             <p id="given"></p>
             <p id="ask"></p>
@@ -121,6 +128,8 @@
   <script src="../assets/study.js"></script>
   <script src="./bank.js"></script>
   <script src="./models.js"></script>
+  <script src="./provinces.js"></script>
+  <script src="./figures.js"></script>
   <script src="./draw.js"></script>
   <script src="./app.js"></script>
 </body>

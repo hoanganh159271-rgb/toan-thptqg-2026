@@ -17,6 +17,12 @@
 #panel {display:flex;flex-direction:column;gap:13px;position:sticky;top:16px;max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px);padding:16px 0 10px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
 #panel>.spread {padding:0 15px;gap:4px}
 #panel h2 {flex:1}
+#collection {margin:0 13px;min-height:42px;min-width:0;padding:6px 9px;border-radius:10px;border:1px solid var(--border);background:var(--accent-subtle);color:var(--accent);font:inherit;font-size:.94rem;font-weight:650}
+#collection option {background:var(--surface);color:var(--ink)}
+#origin {font-size:.89rem;color:var(--ink-muted);line-height:1.5;margin-top:10px}
+#pdf {white-space:nowrap;flex:none}
+#pdf[hidden],#origin[hidden] {display:none}
+#paper>.spread:first-child {flex-wrap:wrap;gap:7px}
 #panel .search {display:flex;align-items:center;gap:8px;margin-inline:13px;padding:0 10px;color:var(--ink-muted);border:1px solid var(--border);border-radius:10px;background:var(--paper)}
 #panel .search:focus-within {outline:2px solid var(--accent)}
 #search {border:0;outline:0;display:block;width:100%;min-width:0;font:inherit;font-size:1rem;min-height:42px;background:none;color:var(--ink)}
@@ -30,7 +36,7 @@
 #list a {position:relative;display:flex;align-items:center;gap:10px;min-height:49px;padding:9px 9px;border-radius:9px;color:var(--ink);font-size:.92rem;line-height:1.4;font-weight:500}
 #list a:hover {background:var(--surface-alt);text-decoration:none}
 #list a[aria-current] {background:var(--accent-subtle);color:var(--accent);font-weight:700}
-#list a>span:first-child {border:1px solid var(--border);background:var(--paper);border-radius:7px;display:grid;place-items:center;flex:none;width:33px;height:30px;color:var(--ink-muted);font-size:.82rem;font-weight:600}
+#list a>span:first-child {border:1px solid var(--border);background:var(--paper);border-radius:7px;display:grid;place-items:center;flex:none;width:36px;height:30px;color:var(--ink-muted);font-size:.82rem;font-weight:600}
 #list a[aria-current]>span:first-child {background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #list .state {margin-left:auto;line-height:1;color:var(--ok)}
 #list .wrong {color:var(--err)}

@@ -20,8 +20,10 @@ Mở [chuyên đề](https://hoanganh159271-rgb.github.io/toan-thptqg-2026/nguye
 
 ## Vectơ và hình học không gian
 
-Chọn [Mở chuyên đề](https://hoanganh159271-rgb.github.io/toan-thptqg-2026/vecto/index.html) trên trang chủ. Có 13 phiếu được gõ lại và vẽ hình theo ảnh. Trong 35 bài, 31 bài có dữ kiện đọc được, 1 bài lực căng khôi phục giả thiết từ hình và nháp, 3 bài tứ diện và góc để luyện thêm. Mục này không thay đổi ma trận thi thử.
+Chọn [Mở chuyên đề](https://hoanganh159271-rgb.github.io/toan-thptqg-2026/vecto/index.html) trên trang chủ. Có 13 phiếu được gõ lại và vẽ hình theo ảnh. Chuyên đề có 50 bài, gồm 31 bài đọc đủ dữ kiện từ ảnh, 1 bài lực căng khôi phục giả thiết từ hình và nháp, 1 bài sáu tích vô hướng và 17 câu chọn từ đề tỉnh, thành. Mục này không thay đổi ma trận thi thử.
 
+- [17 câu khó từ đề của 8 tỉnh, thành](./vecto/index.html#qnphao) gồm 15 câu mới và hai bài tứ diện Quảng Ninh giữ nguyên tiến độ. Chọn **Đề tỉnh, thành** hoặc từng địa phương ở đầu danh sách. TP.HCM dùng bộ đề tham khảo của Hội đồng bộ môn Toán. Nút **Đề gốc** mở bản PDF trên TOANMATH khi có mạng. Đề đã diễn đạt lại, lời giải và mô phỏng hoạt động ngoại tuyến.
+- [Góc nhị diện Nghệ An](./vecto/index.html#nagoc) theo mã 0101, phần III câu 4. Dùng kết quả tự tính và bảng đáp án trang 5 của PDF. Lời giải tham khảo trang 15 dùng sai số liệu của mã này.
 - [Ra đa và dây cung](./vecto/index.html#radar) có mặt cắt và hình 3D. [Ra đa chỉ bật một lúc](./vecto/index.html#iii) có trục thời gian thể hiện hai điều kiện phát hiện.
 - [Hai kiến trên hình lập phương](./vecto/index.html#c25) và [hình chóp](./vecto/index.html#chop) cho phép kéo xoay bằng chuột hoặc cảm ứng và dùng phím mũi tên.
 - Chọn đáp án hoặc nhập tối đa 4 ký tự mỗi ô. Bấm **Gợi ý** để xem bước đầu, **Xem lời giải** sau khi thử làm. Mỗi bài có 6 bước và lưu ý dễ nhầm.

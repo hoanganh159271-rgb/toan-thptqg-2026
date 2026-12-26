@@ -32,18 +32,30 @@
     store.vectors=progress;
     if(!C.saveStore(store))$('warning').hidden=false;
   }
+  const collection=$('collection');
+  const areas=new Map(questions.filter(q=>q.source).map(q=>[q.source.key,q.source.area]));
+  for(const [k,area] of [...areas].sort((a,b)=>a[1].localeCompare(b[1],'vi'))){
+    const count=questions.filter(q=>q.source?.key===k).length;
+    collection.add(new Option(area+' · '+count+' câu',k));
+  }
+  function inCollection(q){
+    const key=collection.value;
+    return !key || (key==='de'?!!q.source:key==='anh'?q.photo!==null:q.source?.key===key);
+  }
   function filtered() {
     const needle=slug($('search').value);
     return questions.filter(q=>{
+      if(!inCollection(q))return false;
       const r=record(q);
       const filter=status==='all' || (status==='new'?!r:r?.ok===false);
-      const text=[q.title,q.group,q.ref,q.id,q.given,q.ask,photos[q.photo]].join(' ');
+      const text=[q.title,q.group,q.ref,q.id,q.given,q.ask,q.source?.exam,q.source?.paper,photos[q.photo]].join(' ');
       return filter && (slug(text).includes(needle) || slug(text).replaceAll(' ','').includes(needle.replaceAll(' ','')));
     });
   }
   function navState() {
     const chosen=filtered();
-    let arr=chosen.includes(current)?chosen:questions;
+    let arr=chosen.includes(current)?chosen:questions.filter(inCollection);
+    if(!arr.includes(current))arr=questions;
     // Đang luyện theo bộ lọc, giữ vị trí câu vừa chấm để chuyển sang câu kế.
     if(graded && chosen.length && !chosen.includes(current) && status!=='all'){
       arr=questions.filter(q=>q===current || chosen.includes(q));
@@ -65,7 +77,7 @@
       const a=document.createElement('a'),r=record(q);
       a.href='#'+q.id;
       a.setAttribute('aria-label',q.ref+' · '+q.title+(r?(r.ok?' · Đã đúng':' · Cần làm lại'):''));
-      const ref=q.ref.startsWith('Mở rộng')?'+'+q.ref.at(-1):q.ref==='Câu 6 · Hình'?'H6':q.id==='day'?'F':q.ref.split(' ').at(-1);
+      const ref=q.source?q.source.key.toUpperCase():q.ref.startsWith('Mở rộng')?'+'+q.ref.at(-1):q.ref==='Câu 6 · Hình'?'H6':q.id==='day'?'F':q.ref.split(' ').at(-1);
       a.innerHTML='<span>'+ref+'</span><span>'+q.title+'</span>'+
         (r?'<span class="state '+(r.ok?'':'wrong')+'">'+icon(r.ok?'check':'close')+'</span>':'');
       if(q===current)a.setAttribute('aria-current','page');
@@ -88,12 +100,12 @@
     const {arr,index}=navState();
     $('counter').textContent=(index+1)+' / '+arr.length;
     $('prev').disabled=index===0;$('next').disabled=index===arr.length-1;
-    $('advance').innerHTML=index===arr.length-1?'Về đầu danh sách '+icon('reset'):'Bài tiếp '+icon('next');
+    $('advance').innerHTML=arr.length===1?'Xem tất cả '+icon('list'):index===arr.length-1?'Về đầu danh sách '+icon('reset'):'Bài tiếp '+icon('next');
   }
   function navigate(dir) {
     const {arr,index}=navState();
     const target=arr[(index+dir+arr.length)%arr.length];
-    if(target===current){$('search').value='';filterBy('all');location.hash=questions[0].id;}
+    if(target===current){collection.value='';$('search').value='';filterBy('all');renderList(true);if($('menu').offsetWidth)$('menu').click();}
     else location.hash=target.id;
   }
   $('prev').onclick=()=>navigate(-1);
@@ -104,6 +116,12 @@
     list.scrollTop=0;renderList();
   }
   document.querySelectorAll('[data-status]').forEach(el=>el.onclick=()=>filterBy(el.dataset.status));
+  collection.onchange=()=>{
+    $('search').value='';filterBy('all');
+    const rows=filtered();
+    if(!rows.includes(current) && rows.length && !$('chooser').open)location.hash=rows[0].id;
+    else renderList(true);
+  };
   $('search').oninput=()=>{list.scrollTop=0;renderList();};
   $('menu').onclick=()=>{
     $('chooser').append($('panel'));$('chooser').showModal();
@@ -204,7 +222,7 @@
   C.ERROR_GROUPS.forEach(s=>$('reason').add(new Option(s,s)));
   $('saveError').onclick=()=>{
     const q=current;
-    const item=C.addErrorLog({chu_de:q.id==='chop'?5:4,ma_lenh:'VT-'+q.id,cap_do:q.level,nang_luc:q.skill,
+    const item=C.addErrorLog({chu_de:q.topic||(q.id==='chop'?5:4),ma_lenh:'VT-'+q.id,cap_do:q.level,nang_luc:q.skill,
       nhom_loi:$('reason').value,tom_tat:q.ref+' · '+q.title,ghi_chu:q.hint});
     const ok=C.loadStore().errorLogs.some(e=>e.id===item.id);
     $('saveError').textContent=ok?'Đã lưu':'Chưa lưu được';$('saveError').disabled=ok;
@@ -375,7 +393,10 @@
   }));
   function route() {
     for(const el of document.querySelectorAll('dialog[open]'))el.close();
+    const first=!current;
     current=byId(location.hash.slice(1))||byId(progress.last)||questions[0];
+    if(first && current.source)collection.value='de';
+    if(!inCollection(current))collection.value=current.source?'de':'';
     const q=current;
     if(!location.hash || location.hash.slice(1)!==q.id)history.replaceState(null,'','#'+q.id);
     $('category').textContent=q.group;
@@ -386,7 +407,17 @@
     $('nudge').textContent=q.hint;
     $('solution').innerHTML=steps(q);
     $('photo').hidden=q.photo===null;
-    $('credit').textContent=q.photo===null?'Bài luyện thêm ngoài bộ ảnh.':
+    $('origin').hidden=$('pdf').hidden=!q.source;
+    if(q.source){
+      const {area,exam,paper,n,page,url}=q.source;
+      $('origin').textContent=exam+' · '+paper;
+      $('pdf').href=url;
+      $('pdf').setAttribute('aria-label','Mở đề '+area+' · '+paper+' · Phần III câu '+n+' · Trang '+page+' (PDF)');
+    }
+    $('credit').textContent=q.source?
+      'Biên soạn theo '+(q.source.key==='hcm'?'bộ đề tham khảo của Hội đồng bộ môn Toán TP.HCM':'đề của Sở GD&ĐT '+q.source.area)+
+      ' · Phần III, câu '+q.source.n+' · Trang '+q.source.page+' của PDF trên TOANMATH. Chỉ cần mạng khi mở đề gốc.':
+      q.photo===null?'Bài luyện thêm ngoài bộ ảnh.':
       q.photo>=1 && q.photo<=9?'Biên soạn theo tài liệu Vectơ vận tốc của thầy Đỗ Văn Đức · '+photos[q.photo]:
       q.photo>=10 && q.photo<=11?'Đề được diễn đạt lại từ hai trang nháp vận dụng.':
       q.id==='day'?'Phần đề bị khuất trong ảnh. Giả thiết được khôi phục từ hình và phép tính bên cạnh.':'Theo đề trong ảnh · '+photos[q.photo];

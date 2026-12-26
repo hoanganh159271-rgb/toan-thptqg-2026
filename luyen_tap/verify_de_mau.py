@@ -768,6 +768,9 @@ def check_zero_cdn_and_offline():
                 if path == SCHOOL_JS_PATH:
                     # Liên kết PDF để người học tự mở. Tệp này không tải PDF khi chạy web.
                     content = re.sub(r"(?m)^ +pdf: 'https://toanmath[.]com/toanmath-pdf/[a-z0-9-]+[.]pdf'$", "", content)
+                if path == os.path.join(ROOT_DIR, "vecto", "provinces.js"):
+                    # Chỉ nhận trường nguồn PDF tĩnh. Các yêu cầu tải tài nguyên vẫn bị cấm.
+                    content = re.sub(r"(?m)^ +pdf: 'https://toanmath[.]com/toanmath-pdf/[a-z0-9-]+[.]pdf(?:[?]v=1)?'$", "", content)
                 for pat, msg in forbidden_patterns:
                     if fn == "sw.js" and msg.startswith("fetch()"):
                         continue
