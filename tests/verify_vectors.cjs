@@ -92,6 +92,13 @@ for(const q of questions){
     }
   }
 }
+// Đối chiếu thông số ban đầu của hình với đề bài.
+for(const [key,v] of Object.entries({c2:3,c3:600,c5:920,day:45,vd52:-10,vd53:25,c15:15}))
+  assert.equal(labs[key].controls[0].start,v);
+const {vertices:[A,B,D,S,M,N]}=labs.chop.state(...labs.chop.worksheet);
+close(dist(S,M),3*dist(M,B));
+close(dist(N,D),2*dist(N,S));
+close(N.reduce((sum,x,i)=>sum+(x-A[i])*(M[i]-D[i]),0),0);
 const r=labs.radar.state(100*tr,10);
 close(norm(r.P),dr);close(norm(r.xyz(r.lo)),10);close(norm(r.xyz(r.hi)),10);
 close(labs.vd61.state(t1*60).d,d1);close(labs.vd62.state(t2).d,d2);close(labs.vd63.state(t3).d,d3);

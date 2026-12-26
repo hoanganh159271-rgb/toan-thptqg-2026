@@ -223,7 +223,7 @@
         metrics.innerHTML=scene.metrics.map(()=>'<div><span></span><b></b></div>').join('');
       scene.metrics.forEach(([label,value],i)=>{
         const el=metrics.children[i];
-        const hide=!exploring && ['vd52','vd53','c15'].includes(lab.id) && !['Gió','Góc bù'].includes(label);
+        const hide=!exploring && lab.masked?.includes(label);
         el.firstChild.textContent=label;el.lastChild.textContent=hide?'—':value;
       });
       sliders.forEach((el,i)=>{
@@ -248,7 +248,7 @@
     graph.classList.toggle('spin',Boolean(spins));graph.tabIndex=spins?0:-1;
     $('switch').hidden=!lab.crossSection;
     $('switch').textContent=view.solid?'Mặt cắt':'Xem 3D';
-    const prompt=['vd52','vd53','c15'].includes(lab.id)?' Kéo thanh trượt để hiện số đo.':'';
+    const prompt=lab.masked?' Kéo thanh trượt để hiện số đo.':'';
     $('note').textContent=lab.note+prompt+(spins && !lab.note.includes('Kéo xoay')?' Kéo trên hình hoặc dùng phím mũi tên để xoay.':'');
   }
   function reset() {
@@ -273,7 +273,7 @@
     });
     for (const [name,v] of lab.stops||[]){
       $('stops').append(button('btn btn-sm',name,()=>{
-        stop();exploring=true;sliders[0].value=v;draw();
+        stop();exploring=true;lastValues=null;sliders[0].value=v;draw();
       }));
     }
     reset();
@@ -330,7 +330,7 @@
     if(!viewer.open)return;
     for(const canvas of sheet.querySelectorAll('canvas')){
       const model=labs[canvas.dataset.lab];
-      const values=model.controls.map(c=>c.start);
+      const values=model.worksheet || model.controls.map(c=>c.start);
       window.drawVectorLab(canvas,model,model.state(...values),values,
         {angle:model.angle||[-0.56,0.41],solid:!model.crossSection});
     }

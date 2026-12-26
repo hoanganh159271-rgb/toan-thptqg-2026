@@ -172,7 +172,9 @@
           const y=topH+18+i*26;
           text(name,9,y,ink,12,'left');
           rect(X(0),y-3,X(total)-X(0),6,gray+'26',3);
-          rect(X(lo),y-5,X(hi)-X(lo),10,c,5);
+          const on=lo<=t && t<=hi;
+          rect(X(lo),y-5,X(hi)-X(lo),10,on?c:c+'52',5);
+          if(on)circle([X(t),y],5,back,1.5,c);
           text(String(lo),X(lo)-10,y,c,11);text(String(hi),X(hi)+11,y,c,11);
         }
         line([X(t),topH+6],[X(t),H-24],ink,1.5,dash);

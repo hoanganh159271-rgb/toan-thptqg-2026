@@ -72,7 +72,7 @@
   motion('ii','Qua giao điểm khác lúc','Đánh dấu hai thời điểm cả A và B lần lượt qua giao điểm rồi xem đoạn nối còn dài bao nhiêu.',
     time(9,'phút',3),t=>[[-60+12*t,0,10],[0,-36+9*t,10]],
     {stops:[['B qua',4],['Gần nhất',4.64],['A qua',5]]});
-  motion('iii','Hai khoảng thời gian','Vòng tròn là lát cắt ngang ở độ cao 18 km. Dòng cuối chỉ sáng khi máy bay ở trong vùng và trạm đang bật.',
+  motion('iii','Hai khoảng thời gian','Vòng tròn là lát cắt ngang ở độ cao 18 km. Dòng cuối sáng khi máy bay đủ gần và trạm đang bật. Khi đó trạm mới phát hiện máy bay.',
     time(14,'phút',3,0.1),t=>[origin,[-60+10*t,24,18]],
     {names:['O','M'],clock:t=>clock(9,t),radius:50,active:[4,12],window:[2,10],stops:[['Bật trạm',4],['Ra khỏi vùng',10],['Tắt sau phút 12',12.1]]});
   motion('iv','Đổi hướng tại giờ thứ nhất','Điểm gấp khúc là vị trí B khi đổi hướng. So sánh chiều dài đoạn nối ở đầu, lúc rẽ và cuối hành trình.',
@@ -142,13 +142,13 @@
     lab(id, same?'Nhân vận tốc với một số':'Đổi độ lớn và chiều',
       same?'Độ dài hai mũi tên có cùng tỉ lệ với tốc độ. Đổi hệ số rồi quan sát cả ba thành phần.':
         'Cùng phương, ngược chiều. Tăng tốc độ B để thấy độ dài thay đổi nhưng hướng giữ nguyên.',
-      [same?control('Hệ số','lần',0.5,4,0.1,2):control('Tốc độ B','km/h',200,1000,10,450)],u=>{
+      [same?control('Hệ số','lần',0.5,4,0.1,3):control('Tốc độ B','km/h',200,1000,10,600)],u=>{
         const b=scale(a,same?u:-u/500);
         return {a,b,metrics:[['Tốc độ A',fmt(norm(a))+' km/h'],['Vận tốc B',vec(b)]]};
       });
   }
   lab('c5','Độ lớn lực cản','Lấy lực cản ở 900 km/h làm đơn vị. So sánh tỉ lệ hai lực khi tăng vận tốc.',
-    [control('Tốc độ sau','km/h',750,1100,5,950)],u=>({ratio:(u/900)**2,metrics:[['F₂ / F₁',fmt((u/900)**2,3)],['Tốc độ sau',u+' km/h']]}));
+    [control('Tốc độ sau','km/h',750,1100,5,920)],u=>({ratio:(u/900)**2,metrics:[['F₂ / F₁',fmt((u/900)**2,3)],['Tốc độ sau',u+' km/h']]}));
   lab('c16','Cộng vận tốc trong nước','Đổi độ mạnh hải lưu. Vectơ dòng chảy nằm ngang, do đó thành phần theo Oz của tổng luôn là −4.',
     [control('Hệ số hải lưu','lần',0,2,0.05,1)],k=>{
       const a=[11,7,-4], b=add(a,[4,2,0],k);
@@ -166,13 +166,13 @@
       const b=add(cube[3],[1,-1,0],min(20,t*3/root2));
       return {a,b,cube,metrics:[['Khoảng cách',fmt(dist(a,b),3)+' cm'],['Kiến đen',b[0]===20?'Đã tới B':'Đang đi']]};
     },{rotatable:true,stops:[['Gần nhất',3.72],['Kiến đen đến B',9.43]]});
-  lab('chop','Hai đường vuông góc','Thay đổi SA đến khi tích vô hướng gần 0. Kéo xoay để thấy M trên SB và N trên SC. Đừng đo góc trực tiếp trên hình chiếu.',
+  lab('chop','Hai đường vuông góc','Bắt đầu với một chiều cao thử. Thay đổi SA đến khi tích vô hướng gần 0. Kéo xoay để thấy M trên SB và N trên SC. Đừng đo góc trực tiếp trên hình chiếu.',
     [control('Chiều cao SA','',0.4,1.8,0.001,0.88)],h=>{
       const A=origin,B=[1,0,0],C=[0.5,sqrt(3)/2,0],S=[0,0,h],M=add(scale(B,0.75),S,0.25),N=add(scale(C,1/3),S,2/3);
       return {vertices:[A,B,C,S,M,N],metrics:[['AN · CM',fmt(h*h/6-5/24,5)],['Thể tích',fmt(sqrt(3)*h/12,4)]]};
-    },{rotatable:true,stops:[['Gần vuông góc',1.118]],angle:[0.18,0.39]});
+    },{rotatable:true,stops:[['Gần vuông góc',1.118]],angle:[0.18,0.39],worksheet:[sqrt(5)/2]});
   lab('day','Hợp lực bốn dây','Kéo tăng góc nghiêng của dây với mặt ngang. Khi trục dây gần thẳng đứng hơn, lực căng cần thiết giảm.',
-    [control('Góc với mặt ngang','°',20,65,1,35)],u=>{
+    [control('Góc với mặt ngang','°',20,65,1,45)],u=>{
       const top=[0,0,Math.tan(u*deg)*root2];
       return {top,metrics:[['Thành phần đứng','20 kN'],['Mỗi dây',fmt(20/sin(u*deg))+' kN']]};
     },{rotatable:true,stops:[['Góc của đề',45]]});
@@ -194,5 +194,10 @@
       const a=acos(z*z-0.5*r*r)/deg;
       return {vertices,metrics:[['Góc ở bộ ba',fmt(a)+'°'],['Góc nhỏ nhất',fmt(min(a,u))+'°'],['Tổng 6 tích',fmt(3*(z+z*z-0.5*r*r),3)]]};
     },{rotatable:true,stops:[['Tứ diện đều',109.47]],angle:[0.3,0.39]});
+  // Khi mở bài lần đầu, ẩn các số đo có thể tiết lộ đáp án.
+  for (const [key,masked] of Object.entries({
+    vd52:['Góc đổi hướng','Góc bù'], vd53:['Góc lệch'], c15:['Tốc độ thực'],
+    c3:['Vận tốc B'], day:['Mỗi dây']
+  })) labs[key].masked=masked;
   window.VectorModels = {labs,fmt,norm,dist,add,scale};
 })();
