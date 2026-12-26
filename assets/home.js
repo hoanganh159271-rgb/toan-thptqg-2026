@@ -53,7 +53,12 @@
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false;});
   function update() {
-    const data=window.TOAN_COMMON.loadStore().calculus||{};
+    const store=window.TOAN_COMMON.loadStore(), data=store.calculus||{};
+    const records=Object.values(store.vectors?.records||{});
+    document.getElementById('vectorState').textContent=records.length?
+      'Đúng '+records.filter(r=>r.ok).length+'/35 bài · '+records.filter(r=>!r.ok).length+' câu cần luyện lại':
+      '35 bài có mô phỏng · Biên soạn từ 13 ảnh và bài mở rộng';
+    document.getElementById('vectorLabel').textContent=store.vectors?.last?'Học tiếp':'Mở chuyên đề';
     const count=Array.isArray(data.done)?data.done.filter(v=>v===true).length:0;
     const done=Object.keys(data.records||{}).length;
     document.getElementById('learnLabel').textContent=count||done||data.unit>1?'Học tiếp':'Bắt đầu học';

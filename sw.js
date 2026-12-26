@@ -1,6 +1,6 @@
 /* Service Worker — Hỗ trợ dùng offline sau lần tải đầu tiên qua Internet */
 const CACHE_PREFIX = 'toan-thptqg-2026-v';
-const CACHE_NAME = CACHE_PREFIX + '7';
+const CACHE_NAME = CACHE_PREFIX + '8';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,13 @@ const ASSETS = [
   './hoa-polymer/assets/dm-sans-1.ttf',
   './hoa-polymer/assets/dm-sans-2.ttf',
   './hoa-polymer/assets/dm-sans-3.ttf',
+  './vecto/',
+  './vecto/app.js',
+  './vecto/bank.js',
+  './vecto/draw.js',
+  './vecto/index.html',
+  './vecto/lab.css',
+  './vecto/models.js',
   './nguyen-ham-tich-phan/',
   './nguyen-ham-tich-phan/index.html',
   './nguyen-ham-tich-phan/chapter.css',

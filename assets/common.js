@@ -85,6 +85,7 @@
       topicDone: { '1': false, '2': false, '3': false, '4': false, '5': false },
       examHistory: [],
       calculus: {},
+      vectors: {},
       errorLogs: []
     };
   }
@@ -93,6 +94,19 @@
   function readCalculus(parsed) {
     var item = parsed.calculus;
     return item && typeof item === 'object' && !Array.isArray(item) ? item : {};
+  }
+
+  function readVectors(parsed) {
+    var data = parsed.vectors;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    var records = {};
+    Object.keys(data.records || {}).forEach(function (key) {
+      var record = data.records[key];
+      if (/^[a-z][a-z0-9]{0,14}$/.test(key) && record && typeof record.ok === 'boolean') {
+        records[key] = { ok: record.ok, tries: Number.isSafeInteger(record.tries) && record.tries > 0 ? record.tries : 1 };
+      }
+    });
+    return {last: typeof data.last === 'string' && /^[a-z][a-z0-9]{0,14}$/.test(data.last) ? data.last : '', records: records};
   }
 
   function loadStore() {
@@ -106,6 +120,7 @@
         topicDone: Object.assign(base.topicDone, parsed.topicDone || {}),
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
         calculus: readCalculus(parsed),
+        vectors: readVectors(parsed),
         errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : []
       };
     } catch (e) {
@@ -214,6 +229,7 @@
           topicDone: Object.assign(base.topicDone, parsed.topicDone || {}),
           examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
           calculus: parsed.calculus == null ? loadStore().calculus : readCalculus(parsed),
+          vectors: parsed.vectors == null ? loadStore().vectors : readVectors(parsed),
           errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : []
         };
         if (!saveStore(merged)) throw new Error('Không thể lưu dữ liệu vào trình duyệt.');

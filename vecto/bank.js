@@ -1,0 +1,318 @@
+/* Biên soạn theo từng phiếu. Giữ số thứ tự để dễ đối chiếu với tài liệu. */
+(function () {
+  'use strict';
+  const photos = [
+    'Ví dụ 2.3 · Đường bay trong vùng ra đa',
+    'Trang 11 · Ví dụ 5.2 và 5.3',
+    'Trang 12 · Ví dụ 5.4 và 6.1',
+    'Trang 13 · Ví dụ 6.2 và 6.3',
+    'Trang 14 · Ví dụ 6.4 và câu 1, 2',
+    'Trang 15 · Câu 3–5',
+    'Trang 16 · Câu 6–8',
+    'Trang 17 · Câu 9–11',
+    'Gió và hải lưu · Câu 15, 16',
+    'Hai vật chuyển động · Câu 24, 25',
+    'Nháp vận dụng · Bài I–IV',
+    'Nháp vận dụng · Bài V–VII',
+    'Hình chóp · Câu 6 và hình bốn dây treo'
+  ];
+  const questions = [];
+  let group;
+  function add(id, ref, title, photo, tags, given, ask, response, condition, hint, work, check, trap) {
+    const [level, skill] = tags.split(' ');
+    questions.push({id, ref, title, photo, group, level, skill, given, ask, ...response,
+      condition, hint, work:work.split('|'), check, trap});
+  }
+  const num = (...fields) => ({fields});
+  const mc = (answer, ...choices) => ({choices, answer});
+  group = 'Đường bay và góc';
+  add('radar', 'VD 2.3', 'Đường bay trong vùng ra đa', 0, 'VD MHH',
+    'Ra đa đặt tại O, tầm phát hiện 10 km. Máy bay bay thẳng từ A(−12; −3; 5) đến B(12; 9; 5) trong hệ Oxyz, đơn vị km.',
+    'Máy bay đi bao nhiêu kilômét trong vùng phát hiện? Làm tròn đến hàng phần mười.',
+    num(['Quãng đường (km)', 16.5]),
+    'Gọi P = A + t(B − A), với 0 ≤ t ≤ 1. Ở đây t là phần đường đã bay. OA² = 178 và OB² = 250 đều lớn hơn 100.',
+    'Gọi M, N là hai điểm vào và ra. Hạ OH vuông góc với AB. Vì OM = ON, H chính là trung điểm của MN. Tìm OH trước.',
+    'B − A = (24; 12; 0). Đặt H(−12 + 24t; −3 + 12t; 5).|OH ⟂ AB nên 24(−12 + 24t) + 12(−3 + 12t) = 0. Suy ra t = 0,45 và H(−1,2; 2,4; 5).|OH² = 1,44 + 5,76 + 25 = 32,2. Trong tam giác OMH vuông tại H, MH² = 100 − 32,2 = 67,8.|Vậy MN = 2√67,8 ≈ 16,468. Cũng có thể giải 720t² − 648t + 78 = 0 rồi nhân hiệu hai nghiệm với √720.',
+    'Hai giao điểm đều nằm giữa A và B vì H thuộc đoạn AB và hai đầu ở ngoài. Đoạn bay dài 16,5 km, nhỏ hơn đường kính 20 km.',
+    'Xuất phát từ B với hướng (24; 12; 0) vẫn đúng. Khi đó −1 ≤ t ≤ 0 và H ứng với t = −0,55. Đừng bỏ mất số hạng 5².');
+  add('vd52', 'VD 5.2', 'Góc đổi hướng của máy bay', 1, 'H GQ',
+    'Trước khi rẽ, vận tốc máy bay là (400; 300; 20) km/h. Sau khi rẽ, vận tốc là (300; 400; −10) km/h.',
+    'Tính góc giữa hai hướng bay, làm tròn đến 0,1°.', num(['Góc (°)', 16.6]),
+    'Cả hai vận tốc đều khác vectơ không. Lấy góc trong khoảng từ 0° đến 180°.',
+    'Tịnh tiến hai vectơ về cùng gốc, giữ nguyên chiều. Dấu của tích vô hướng cho biết góc nhọn hay tù.',
+    'Tích vô hướng bằng 400 × 300 + 300 × 400 + 20 × (−10) = 239800.|Bình phương hai tốc độ lần lượt là 250400 và 250100.|cos α = 239800 / (√250400 × √250100). Chọn chế độ DEG trước khi bấm arccos.',
+    'α ≈ 16,616° nên điền 16,6°. Tích vô hướng dương phù hợp với góc nhọn.',
+    'Nối đuôi hai mũi tên rồi đo góc trong tại chỗ rẽ sẽ được góc bù 163,4°. Một tia khi đó đã bị đảo chiều.');
+  add('vd53', 'VD 5.3', 'Gió làm lệch đường bay', 1, 'H MHH',
+    'Máy bay giữ mũi về phía Đông, bay ngang với tốc độ 750 km/h so với không khí. Gió thổi về phía Bắc với tốc độ 25 m/s.',
+    'Đường bay thực lệch so với mũi máy bay bao nhiêu độ? Làm tròn đến 0,1°.', num(['Góc lệch (°)', 6.8]),
+    'Chọn Ox về Đông, Oy về Bắc. Cả hai vận tốc có thành phần thẳng đứng bằng 0.',
+    'Dựng tam giác vuông với hai cạnh góc vuông là vận tốc riêng và vận tốc gió. Góc cần tính nằm sát hướng Đông.',
+    'Đổi 25 m/s = 90 km/h.|Vận tốc so với đất là (750; 0; 0) + (0; 90; 0) = (750; 90; 0).|tan α = 90/750 = 0,12. Do đó α ≈ 6,8428°.',
+    'Đường bay lệch 6,8° về phía Bắc. Gió yếu so với tốc độ bay nên góc nhỏ.',
+    'Ở bài này mũi máy bay được giữ cố định. Nếu đề yêu cầu giữ đường bay thực đúng hướng Đông thì phải bù gió như Bài V.');
+  add('vd54', 'VD 5.4', 'Hạ cánh theo góc 3°', 2, 'H MHH',
+    'Máy bay bắt đầu hạ cánh từ độ cao 600 m. Đường bay thẳng tạo góc 3° với mặt đất, tốc độ 270 km/h.',
+    'Sau bao nhiêu giây máy bay chạm đất? Làm tròn đến giây.', num(['Thời gian (s)', 153]),
+    'Gọi t ≥ 0 là thời gian tính bằng giây. Mặt đất có độ cao bằng 0.',
+    'Máy bay chỉ giảm độ cao theo thành phần thẳng đứng của vận tốc. Cạnh 600 m đối diện góc 3°.',
+    '270 km/h = 75 m/s. Mỗi giây độ cao giảm 75 sin 3° mét.|Từ 600 − 75t sin 3° = 0 suy ra t = 600/(75 sin 3°) ≈ 152,859.',
+    'Làm tròn được 153 giây. Cách khác là lấy quãng đường xiên 600/sin 3° chia cho 75.',
+    '600 m là độ cao. Chia thẳng 600 cho 75 chỉ đúng khi máy bay lao thẳng đứng.');
+  group = 'Khoảng cách theo thời gian';
+  add('vd61', 'VD 6.1', 'Tàu gần hải đăng nhất', 2, 'H MHH',
+    'Hải đăng tại O. Lúc 9 giờ, tàu ở A(−10; −5; 0) km và chạy thẳng đều với vận tốc (12; 16; 0) km/h.',
+    'Tàu gần hải đăng nhất lúc 9 giờ bao nhiêu phút? Khi đó khoảng cách là bao nhiêu km?', num(['Phút sau 9 giờ', 30],['Khoảng cách (km)', 5]),
+    'Đặt t ≥ 0 là số giờ sau 9 giờ. Khoảng cách d không âm nên d và d² đạt cực tiểu cùng lúc.',
+    'Tối thiểu hoá d² để bỏ căn, rồi lấy căn trở lại. Hoặc tìm vị trí mà bán kính nối từ O vuông góc với vận tốc.',
+    'Tàu ở (−10 + 12t; −5 + 16t; 0).|d² = (−10 + 12t)² + (−5 + 16t)² = 400(t − 0,5)² + 25.|Tại t = 0,5 giờ, tàu ở (−4; 3; 0), nên d = √25 = 5.',
+    '0,5 giờ là 30 phút. Tàu cách hải đăng 5 km lúc 9 giờ 30. Kiểm tra (−4) × 12 + 3 × 16 = 0.',
+    'Số 25 có đơn vị km². Parabol biểu diễn d² có hệ số bậc hai dương nên mở lên.');
+  add('vd62', 'VD 6.2', 'Thời gian ra đa phát hiện', 3, 'VD MHH',
+    'Ra đa tại O phát hiện vật cách trạm không quá 85 km. Lúc t = 0 máy bay ở M₀(−123; −86; 12) km, vận tốc (12; 9; 0) km/phút.',
+    'Máy bay được phát hiện trong bao nhiêu phút? Khoảng cách nhỏ nhất tới trạm là bao nhiêu km?', num(['Thời lượng (phút)', 11.2],['Gần nhất (km)', 13]),
+    'Thời gian t tính bằng phút, t ≥ 0. Tầm phát hiện bao gồm cả biên d = 85.',
+    'Viết d² dưới dạng bình phương hoàn chỉnh. Đỉnh cho khoảng cách nhỏ nhất, hai giao điểm với mức 85² cho lúc vào và ra.',
+    'd² = (12t − 123)² + (9t − 86)² + 12² = 225(t − 10)² + 169.|Điều kiện d² ≤ 7225 cho 225(t − 10)² ≤ 7056, tức ∣t − 10∣ ≤ 5,6.|Máy bay vào lúc 4,4 phút và ra lúc 15,6 phút. Thời lượng là 15,6 − 4,4 = 11,2 phút.',
+    'Gần nhất lúc t = 10, máy bay ở (−3; 4; 12) nên d = √169 = 13 km.',
+    '4,4 phút là thời điểm bắt đầu được nhìn thấy. Đề hỏi thời lượng nên cần cả hai nghiệm.');
+  add('vd63', 'VD 6.3', 'Hai máy bay khác độ cao', 3, 'VD MHH',
+    'Ở cùng thời điểm, A(−60; 0; 10) và B(0; −40; 11) tính bằng km. Hai máy bay có vận tốc lần lượt (720; 0; 0) và (0; 540; 0) km/h.',
+    'Tìm khoảng cách nhỏ nhất, làm tròn đến 0,1 km, và thời điểm đạt được tính theo phút.', num(['Gần nhất (km)', 4.1],['Thời điểm (phút)', 4.8]),
+    'Đổi sang km/phút được (12; 0; 0) và (0; 9; 0). Dùng chung t ≥ 0 cho cả hai máy bay.',
+    'Lấy vị trí B trừ vị trí A ở cùng thời điểm. Hãy giữ lại chênh lệch độ cao 1 km dù cả hai máy bay đều bay ngang.',
+    'Vectơ tương đối r(t) = (60 − 12t; −40 + 9t; 1).|d² = 225t² − 2160t + 5201 = 225(t − 4,8)² + 17.|Đỉnh nằm trong miền xét. Lúc đó r = (2,4; 3,2; 1), nên d = √17.',
+    'Khoảng cách nhỏ nhất là 4,1 km sau 4,8 phút. Dùng giờ sẽ được 0,08 giờ với cùng kết quả.',
+    'Đỉnh của at² + bt + c ở −b/(2a). Bỏ hệ số 2 ở mẫu sẽ làm thời gian tăng gấp đôi thành 9,6 phút.');
+  add('vd64', 'VD 6.4', 'Khinh khí cầu chỉ bay 2 giờ', 4, 'H MHH',
+    'Khinh khí cầu xuất phát từ A(−30; −15; 2) km, bay ngang với vận tốc (6; 8; 0) km/h trong 2 giờ. Trạm quan sát ở O.',
+    'Trong chuyến bay, khoảng cách nhỏ nhất đến trạm là bao nhiêu km? Làm tròn đến 0,1 km.', num(['Gần nhất (km)', 18.1]),
+    'Chỉ xét 0 ≤ t ≤ 2, với t tính theo giờ.',
+    'So sánh thời điểm ở đỉnh parabol với hai đầu mút của khoảng bay.',
+    'd² = (6t − 30)² + (8t − 15)² + 4 = 100(t − 3)² + 229.|Đỉnh ở t = 3 nằm ngoài đoạn. Trên [0; 2], khi t tăng thì (t − 3)² giảm.|Chọn t = 2. Vị trí cuối là (−18; 1; 2), suy ra d = √329.',
+    'Khoảng cách nhỏ nhất trong chuyến bay là 18,1 km, đạt lúc kết thúc.',
+    'Nếu bỏ qua thời gian bay giới hạn, bạn sẽ lấy nhầm khoảng cách khi t = 3 giờ.');
+  group = 'Tốc độ và hướng';
+  add('c1','Câu 1','Tốc độ của flycam',4,'B GQ',
+    'Flycam có vectơ vận tốc (2; −6; 3) m/s.', 'Tốc độ của flycam theo km/h là bao nhiêu?',
+    mc(1,'7 km/h','25,2 km/h','1,9 km/h','11 km/h'),
+    'Tốc độ là độ dài của vectơ vận tốc, luôn không âm.',
+    'Tính chuẩn Euclid trước, sau đó đổi m/s sang km/h.',
+    'Tốc độ bằng √(2² + (−6)² + 3²) = √49 = 7 m/s.|Mỗi mét trên giây tương ứng 3,6 km/h. Nhân 7 với 3,6 được 25,2.',
+    'Chọn B. Đổi ngược 25,2/3,6 được 7 m/s.',
+    'Phương án A giữ nguyên số đo theo m/s. Cộng các trị tuyệt đối cũng không cho độ dài vectơ.');
+  add('c2','Câu 2','Máy bay nhanh gấp ba',4,'B GQ',
+    'Máy bay A bay với vận tốc (300; 200; 400) km/h. Máy bay B cùng hướng và nhanh gấp ba A.',
+    'Tính tốc độ của B theo km/h, làm tròn đến hàng đơn vị.',num(['Tốc độ (km/h)',1616]),
+    'Hai vectơ cùng hướng nên hệ số nhân dương.',
+    'Tốc độ của B bằng ba lần độ dài vectơ vận tốc của A.',
+    'Tốc độ A là √(300² + 200² + 400²) = 100√29 km/h.|Tốc độ B là 300√29 ≈ 1615,549 km/h.',
+    'Làm tròn ở bước cuối được 1616 km/h. Có thể kiểm tra bằng chuẩn của (900; 600; 1200).',
+    'Đừng làm tròn tốc độ A trước khi nhân ba.');
+  add('c3','Câu 3','Bay ngược chiều',5,'H GQ',
+    'Máy bay A có vận tốc (300; 400; 0) km/h. B bay ngược hướng A với tốc độ 600 km/h.',
+    'Vectơ vận tốc của B, theo km/h, là vectơ nào?',mc(1,'(360; 480; 0)','(−360; −480; 0)','(−300; −400; 0)','(−600; −800; 0)'),
+    'Vectơ của B là bội âm của vận tốc A và có độ dài 600.',
+    'Chuẩn hoá vận tốc A thành vectơ đơn vị rồi đổi dấu.',
+    'Tốc độ A là √(300² + 400²) = 500.|Vectơ đơn vị theo hướng A là (3/5; 4/5; 0). Nhân với −600 được (−360; −480; 0).',
+    'Chọn B. Cả hai thành phần khác 0 đều đổi dấu và √(360² + 480²) = 600.',
+    'Đổi dấu mà giữ nguyên hai số 300 và 400 chỉ tạo vận tốc ngược hướng có tốc độ 500 km/h.');
+  add('c4','Câu 4','Tàu ngầm lặn sâu thêm',5,'H MHH',
+    'Tàu ngầm lặn theo hướng (8; 4; −1), tốc độ 36 km/h. Mặt nước là (Oxy), đơn vị km. Ban đầu tàu ở độ sâu 50 m.',
+    'Sau 3 phút, tàu ở độ sâu bao nhiêu mét?',num(['Độ sâu (m)',250]),
+    'Chiều dương Oz hướng lên. Độ sâu 50 m ứng với z₀ = −0,05 km.',
+    'Chuẩn hoá hướng, tìm vận tốc thẳng đứng rồi cộng độ sâu tăng thêm vào 50 m ban đầu.',
+    'Độ dài vectơ hướng là √(64 + 16 + 1) = 9. Vận tốc bằng 36(8; 4; −1)/9 = (32; 16; −4) km/h.|3 phút = 0,05 giờ. Khi đó z = −0,05 − 4 × 0,05 = −0,25 km.',
+    'Độ sâu là 250 m, gồm 50 m ban đầu cộng thêm 200 m vừa lặn.',
+    'Nếu lấy z₀ = +0,05, kết quả là 150 m. Dấu cộng đặt tàu ở trên mặt nước lúc đầu.');
+  add('c5','Câu 5','Lực cản tỉ lệ với v²',5,'H MHH',
+    'Máy bay giữ nguyên hướng và tăng tốc từ 900 lên 920 km/h. Lực cản không khí ngược chiều lực đẩy và có độ lớn tỉ lệ thuận với bình phương tốc độ.',
+    'Gọi hai vectơ lực cản lần lượt là F₁ và F₂. Tìm k > 0 sao cho F₁ = kF₂, làm tròn đến hàng phần trăm.',num(['Hệ số k',0.96]),
+    'Trong mô hình đề bài, cùng một hằng số c > 0 áp dụng cho cả hai tốc độ.',
+    'Hai lực cản cùng chiều với nhau. Lấy độ lớn ở tốc độ đầu chia độ lớn ở tốc độ sau.',
+    '‖F₁‖ = c × 900² và ‖F₂‖ = c × 920². Do đó k = (900/920)² = 2025/2116 ≈ 0,9570.',
+    'Hệ số bằng 0,96 sau khi làm tròn. Lực ban đầu nhỏ hơn nên k < 1.',
+    'Đảo tỉ số cho kết quả lớn hơn 1. Dùng tỉ số vận tốc chưa bình phương cũng sai.');
+  group = 'Vị trí và thời điểm';
+  add('c6','Câu 6','Vận tốc từ hai lần quan sát',6,'B GQ',
+    'Một tàu chạy thẳng đều. Lúc 8 giờ tàu ở A(10; 20; 0), lúc 8 giờ 30 ở B(16; 28; 0). Đơn vị trên các trục là km.',
+    'Vectơ vận tốc của tàu theo km/h là vectơ nào?',mc(2,'(6; 8; 0)','(3; 4; 0)','(12; 16; 0)','(−12; −16; 0)'),
+    'Khoảng thời gian quan sát là 30 phút = 0,5 giờ.',
+    'Chia vectơ độ dời cho khoảng thời gian. Không cần tìm tốc độ trước.',
+    'B − A = (6; 8; 0) km.|Vận tốc là (6; 8; 0)/0,5 = (12; 16; 0) km/h.',
+    'Chọn C. Sau nửa giờ, tàu dịch chuyển đúng 6 km theo x và 8 km theo y.',
+    'Độ dời và vận tốc có đơn vị khác nhau. Trừ ngược thứ tự hai điểm còn làm đổi chiều chuyển động.');
+  add('c7','Câu 7','Dự báo vị trí tiếp theo',6,'H GQ',
+    'Máy bay bay thẳng đều từ A(100; 50; 5) tới B(200; 100; 10) trong 10 phút. Đơn vị là km. Sau 10 phút tiếp theo, máy bay ở C(x; y; z).',
+    'Tính x + y + z.',num(['x + y + z',465]),
+    'Hai khoảng thời gian bằng nhau, vectơ vận tốc không thay đổi.',
+    'Trong hai khoảng bằng nhau, hai vectơ độ dời bằng nhau. B là trung điểm AC.',
+    'B − A = (100; 50; 5).|C = B + (B − A) = (300; 150; 15).',
+    'x + y + z = 300 + 150 + 15 = 465. Kiểm tra (A + C)/2 = B.',
+    'Mốc 10 phút tiếp theo được tính từ B.');
+  add('c8','Câu 8','Nội suy theo tỉ lệ thời gian',6,'H GQ',
+    'Máy bay bay thẳng đều từ D(1000; 600; 14) đến H(a; b; c) trong 30 giây, sau 10 giây nữa đến K(1012; 608; 16). Đơn vị là km.',
+    'Tính a + b + 2c.',num(['a + b + 2c',1646]),
+    'Thời gian từ D đến K là 40 giây. H nằm giữa D và K.',
+    'Tìm phần đường đã đi tại giây thứ 30. Tỉ lệ này áp dụng cho cả ba thành phần.',
+    'K − D = (12; 8; 2). Sau 30 giây, độ dời là (30/40)(12; 8; 2) = (9; 6; 1,5).|H = (1009; 606; 15,5).',
+    '1009 + 606 + 2 × 15,5 = 1646. Quãng còn lại bằng 1/4 cả chặng.',
+    'Nếu chia số km cho số giây thì vận tốc thu được có đơn vị km/s.');
+  add('c9','Câu 9','Khi nào đạt độ cao 10 km?',7,'H GQ',
+    'Máy bay bay thẳng đều, lúc 9 giờ ở A(20; 30; 6) và lúc 9 giờ 05 ở B(55; 50; 7). Đơn vị km, mặt đất là (Oxy).',
+    'Máy bay đạt độ cao 10 km lúc 9 giờ m phút. Tìm m.',num(['Số phút m',20]),
+    'Lấy t là số phút tính từ 9 giờ. Chỉ cần toạ độ z.',
+    'Tìm số phút để tăng thêm 1 km độ cao, rồi tính từ mốc A.',
+    'Vận tốc thẳng đứng là (7 − 6)/5 = 0,2 km/phút.|Từ 6 + 0,2t = 10 suy ra t = 20.',
+    'Máy bay đạt 10 km lúc 9 giờ 20. Nếu tính từ B thì cần thêm 15 phút.',
+    '15 phút sau B khác với 15 phút sau 9 giờ.');
+  add('c10','Câu 10','Khinh khí cầu lên cao',7,'B MHH',
+    'Khinh khí cầu bay từ A(1; 2; 0,2) km với vận tốc không đổi (3; 4; 0,6) km/h. Mặt đất là (Oxy).',
+    'Cần bao lâu để khinh khí cầu đạt độ cao 2 km?',mc(1,'2 giờ','3 giờ','3 giờ 20 phút','18 phút'),
+    'Thời gian t ≥ 0 tính bằng giờ. Độ cao đầu là 0,2 km.',
+    'Lấy độ cao còn phải tăng chia cho vận tốc theo Oz.',
+    'z(t) = 0,2 + 0,6t. Giải 0,2 + 0,6t = 2 được t = 1,8/0,6 = 3.',
+    'Chọn B. Thay t = 3 vào công thức cho z = 2 km.',
+    'Lấy 2/0,6 là bỏ quên độ cao ban đầu.');
+  add('c11','Câu 11','Đổi mốc giờ sau cất cánh',7,'H MHH',
+    'Máy bay đi Phú Quốc cất cánh lúc 6 giờ 30. Sau 10 phút, máy bay ở độ cao 6 km và từ đó bay đều với vận tốc (7; 10; 1) km/phút. Mặt đất là (Oxy).',
+    'Lúc 6 giờ 45, máy bay cách mặt đất bao nhiêu km?',num(['Độ cao (km)',11]),
+    'Bắt đầu tính từ 6 giờ 40, là lúc đã biết đồng thời độ cao và vận tốc.',
+    'Viết hai mốc 6 giờ 40 và 6 giờ 45 trên trục thời gian. Chỉ dùng phần thời gian nằm giữa chúng.',
+    'Số phút bay kể từ khi đạt độ cao 6 km là 45 − 40 = 5.|Mỗi phút tăng 1 km theo Oz, vậy z = 6 + 1 × 5 = 11.',
+    'Lúc 6 giờ 45 độ cao là 11 km. Sau 5 phút, độ cao tăng đúng 5 km.',
+    'Không thể suy ngược ra độ cao −4 km khi cất cánh. Vận tốc cho ở mốc 6 giờ 40, còn 45 là số phút trên đồng hồ.');
+  group = 'Gió, dòng nước và chuyển động';
+  add('c15','Câu 15','Vận tốc thực khi có gió',8,'H MHH',
+    'Chọn Ox về Đông và Oy về Bắc. Lúc lặng gió, vận tốc máy bay là (500; 0; 0) km/h. Gió thổi về Bắc với tốc độ 15 m/s.',
+    'Tốc độ so với mặt đất, làm tròn đến km/h, là bao nhiêu?',mc(2,'515 km/h','554 km/h','503 km/h','500 km/h'),
+    'Coi vận tốc so với không khí giữ nguyên. Gió vuông góc với hướng mũi máy bay.',
+    'Đổi đơn vị gió rồi cộng vectơ. Cuối cùng mới lấy độ dài.',
+    '15 m/s = 54 km/h. Vận tốc thực là (500; 54; 0) km/h.|Tốc độ bằng √(500² + 54²) = √252916 ≈ 502,908 km/h.',
+    'Chọn C, làm tròn thành 503 km/h. Giá trị này lớn hơn 500 và nhỏ hơn 554.',
+    '500 + 54 chỉ áp dụng khi hai vận tốc cùng hướng.');
+  add('c16','Câu 16','Thiết bị lặn trong hải lưu',8,'H MHH',
+    'Khi nước đứng yên, thiết bị lặn có vận tốc (11; 7; −4) km/h. Vận tốc hải lưu là (4; 2; 0) km/h. Bỏ qua các yếu tố khác.',
+    'Tính tốc độ thực theo km/h, làm tròn đến hàng phần mười.',num(['Tốc độ (km/h)',17.9]),
+    'Vận tốc so với nước giữ nguyên. Hải lưu chỉ tác động theo phương ngang.',
+    'Cộng theo từng trục. Thành phần thẳng đứng vẫn là −4.',
+    'Vận tốc thực bằng (11 + 4; 7 + 2; −4 + 0) = (15; 9; −4).|Độ dài là √(225 + 81 + 16) = √322 ≈ 17,944.',
+    'Tốc độ là 17,9 km/h. Nếu chỉ nhìn từ trên xuống, bạn sẽ đo thiếu thành phần thẳng đứng.',
+    'Cộng hai độ dài riêng lẻ sẽ làm mất thông tin về hướng.');
+  add('c24','Câu 24','Hai tàu chạy vuông góc',9,'VD MHH',
+    'Lúc 8 giờ, tàu P rời O với vận tốc (20; 0; 0) km/h. Tàu Q lúc đó ở (30; −40; 0) km và có vận tốc (0; 20; 0) km/h.',
+    'Khoảng cách nhỏ nhất giữa hai tàu là bao nhiêu km? Làm tròn đến 0,1 km.',num(['Gần nhất (km)',7.1]),
+    'Thời gian t ≥ 0 tính bằng giờ sau 8 giờ.',
+    'Chọn P làm mốc di động. Vận tốc tương đối của Q là vận tốc Q trừ vận tốc P.',
+    'Q(t) − P(t) = (30 − 20t; −40 + 20t; 0).|d² = 800t² − 2800t + 2500 = 800(t − 1,75)² + 50.|Tại t = 1,75 giờ, P ở (35; 0; 0), Q ở (30; −5; 0).',
+    'Hai tàu gần nhất lúc 9 giờ 45. Khi đó d = 5√2 ≈ 7,1 km.',
+    'Hai quỹ đạo cắt nhau tại (30; 0; 0), nhưng P và Q đi qua đó cách nhau nửa giờ.');
+  add('c25','Câu 25','Hai kiến trên hình lập phương',9,'VD MHH',
+    'Hình lập phương ABCD.A′B′C′D′ có cạnh 20 cm. Hai kiến xuất phát cùng lúc. Kiến vàng đi từ A đến D′ với tốc độ 2 cm/s, kiến đen từ D đến B với tốc độ 3 cm/s.',
+    'Khoảng cách thẳng ngắn nhất giữa hai kiến là bao nhiêu cm? Làm tròn đến 0,1 cm.',num(['Gần nhất (cm)',11.7]),
+    'Chọn A làm gốc, Ox dọc AB, Oy dọc AD, Oz dọc AA′. Hai đường đi đều dài 20√2 cm. Cả hai cùng đi khi 0 ≤ t ≤ 20√2/3 giây.',
+    'Chia vectơ đường chéo cho độ dài của nó trước khi nhân tốc độ. Nối hai vị trí cùng giây bằng một đoạn trong không gian.',
+    'Kiến vàng có vận tốc (0; √2; √2), kiến đen có vận tốc (3√2/2; −3√2/2; 0).|Lấy đen trừ vàng được r = (3√2t/2; 20 − 5√2t/2; −√2t).|d² = 19t² − 100√2t + 400. Đỉnh ở t = 50√2/19 ≈ 3,72 giây, trước lúc kiến đen đến B.|d² nhỏ nhất bằng 400 − 5000/19 = 2600/19. Nếu kiến đen đứng chờ ở B thì từ đó khoảng cách luôn ít nhất 20 cm do chênh lệch theo Ox.',
+    '√(2600/19) ≈ 11,698 cm, làm tròn thành 11,7 cm.',
+    'Đề hỏi đoạn thẳng nối hai kiến trong không gian. Trải các mặt lập phương sẽ thay đổi khoảng cách này.');
+  group = 'Bảy bài vận dụng trong nháp';
+  add('i','Bài I','Hai tàu lệch giờ xuất phát',10,'VD MHH',
+    'Lúc 8 giờ, A từ (−30; 0) chạy về Đông với tốc độ 60 km/h. Lúc 8 giờ 10, B từ (0; −15) chạy về Bắc với cùng tốc độ. Các toạ độ tính bằng km.',
+    'Từ khi cả hai cùng chạy, khoảng cách nhỏ nhất là bao nhiêu km (làm tròn đến 0,01 km)? Hai tàu gần nhất lúc 8 giờ bao nhiêu phút, bao nhiêu giây?',
+    num(['Gần nhất (km)',3.54],['Phút sau 8 giờ',27],['Giây lẻ',30]),
+    'Đặt t ≥ 0 là số phút kể từ 8 giờ 10. Mỗi tàu đi 1 km trong 1 phút.',
+    'Cập nhật vị trí A khi B bắt đầu chạy. Sau đó cả hai dùng cùng một đồng hồ.',
+    'A đã đi 10 km nên bắt đầu giai đoạn chung ở (−20; 0). Khi đó A(t) = (−20 + t; 0), B(t) = (0; −15 + t).|d² = (20 − t)² + (t − 15)² = 2(t − 17,5)² + 12,5.|Chọn t = 17,5 phút, tức 17 phút 30 giây sau 8 giờ 10.',
+    'Lúc 8 giờ 27 phút 30 giây, khoảng cách là √12,5 = 5√2/2 ≈ 3,54 km.',
+    'Trong cách tính bằng giờ, 7/24 giờ là thời lượng sau 8 giờ 10. Cần cộng lại mốc xuất phát muộn.');
+  add('ii','Bài II','Giao quỹ đạo có va chạm?',10,'VD MHH',
+    'Sau t phút, hai máy bay có vị trí A(t) = (−60 + 12t; 0; 10) và B(t) = (0; −36 + 9t; 10), đơn vị km.',
+    'Hai máy bay có va chạm không? Khoảng cách nhỏ nhất là bao nhiêu?',
+    mc(2,'Có, bằng 0 km','Không, bằng 9 km','Không, bằng 7,2 km','Không, bằng 12 km'),
+    'Hai máy bay phải ở đúng cùng vị trí tại cùng một t ≥ 0 thì mới va chạm.',
+    'Tìm thời điểm từng chiếc qua giao điểm. Để tìm khoảng cách gần nhất, vẫn phải tối ưu theo một biến thời gian chung.',
+    'A đến (0; 0; 10) lúc t = 5, B đến đó lúc t = 4. Vì hai thời điểm khác nhau nên không va chạm.|d² = (60 − 12t)² + (−36 + 9t)² = 225(t − 4,64)² + 51,84.|Tại 4,64 phút, d = √51,84 = 7,2 km.',
+    'Chọn C. Thời điểm gần nhất nằm giữa hai lần máy bay đi qua giao điểm.',
+    'Giao điểm của hai đường thẳng chỉ đảm bảo cùng vị trí hình học. Dùng hai tham số khác nhau để kết luận va chạm là sai.');
+  add('iii','Bài III','Ra đa chỉ bật một lúc',10,'VD MHH',
+    'Lúc 9 giờ, máy bay ở (−60; 24; 18) km và bay với vận tốc (10; 0; 0) km/phút. Ra đa tại O có bán kính phát hiện 50 km, chỉ bật từ 9 giờ 04 đến 9 giờ 12.',
+    'Trạm thực sự phát hiện máy bay trong bao nhiêu phút?',num(['Thời lượng (phút)',6]),
+    'Đặt t là số phút sau 9 giờ. Trạm chỉ hoạt động khi 4 ≤ t ≤ 12.',
+    'Kẻ hai đoạn trên cùng trục thời gian. Một đoạn cho biết khi nào máy bay đủ gần, đoạn kia cho biết khi nào trạm bật. Chỉ lấy phần chung.',
+    'd² = (10t − 60)² + 24² + 18² = 100(t − 6)² + 900.|d² ≤ 50² ⇔ (t − 6)² ≤ 16 ⇔ 2 ≤ t ≤ 10.|[2; 10] ∩ [4; 12] = [4; 10]. Trạm thấy máy bay từ 9 giờ 04 đến 9 giờ 10.',
+    'Thời lượng là 10 − 4 = 6 phút. Trước phút 4 trạm chưa bật, sau phút 10 máy bay đã ra ngoài.',
+    'Cả hai khoảng riêng đều dài 8 phút, nhưng không trùng nhau hoàn toàn. Độ dài phần giao bằng max(0, min(hai đầu phải) − max(hai đầu trái)).');
+  add('iv','Bài IV','Đổi hướng giữa chừng',10,'VD MHH',
+    'A từ (−12; 0) đi với vận tốc (3; 0). B từ (0; −8) đi với vận tốc (0; 4), sau 1 giờ chuyển sang (2; 0). Đơn vị km và km/h.',
+    'Tìm khoảng cách nhỏ nhất trong 5 giờ đầu, làm tròn đến 0,01 km.',num(['Gần nhất (km)',6.4]),
+    'Gọi t là số giờ sau khi cùng xuất phát. Tách [0; 1] và [1; 5].',
+    'Ở thời điểm đổi hướng, cập nhật cả A lẫn B. Nếu đặt lại đồng hồ, khoảng sau chỉ còn 4 giờ.',
+    'Trên [0; 1], d² = (12 − 3t)² + (−8 + 4t)² = 25t² − 136t + 208. Đỉnh 68/25 > 1 nên giá trị nhỏ nhất ở t = 1, bằng 97.|Lúc t = 1, A ở (−9; 0), B ở (0; −4). Đặt s = t − 1, 0 ≤ s ≤ 4. Vận tốc tương đối mới là (−1; 0).|Trên chặng hai, d² = (9 − s)² + 16, giảm đến s = 4. Khi đó d² = 41 < 97.',
+    'Khoảng cách nhỏ nhất bằng √41 ≈ 6,40 km, lúc t = 5 giờ. Kiểm tra A(3; 0), B(8; −4).',
+    'Chỉ cập nhật B mà vẫn giữ A ở (−12; 0) sẽ ghép hai vị trí khác thời điểm và cho ra √65.');
+  add('v','Bài V','Bù gió để bay đúng hướng',11,'VD MHH',
+    'Tốc độ máy bay so với không khí là 500 km/h. Gió thổi về Bắc với tốc độ 100 km/h. Phi công muốn đường bay thực hướng đúng về Đông.',
+    'Mũi máy bay phải chếch về Nam bao nhiêu độ so với hướng Đông? Tốc độ so với đất là bao nhiêu km/h? Làm tròn góc đến 0,1° và tốc độ đến hàng đơn vị.',
+    num(['Góc bù gió (°)',11.5],['Tốc độ (km/h)',490]),
+    'Gọi α là góc về phía Nam tính từ hướng Đông, 0° < α < 90°. Máy bay bay ngang.',
+    'Thành phần về Nam phải triệt tiêu đúng 100 km/h gió Bắc. Vectơ riêng 500 km/h là cạnh huyền.',
+    'Vận tốc so với đất bằng (500 cos α; 100 − 500 sin α).|Để bay đúng hướng Đông, 100 − 500 sin α = 0. Suy ra α = arcsin(0,2) ≈ 11,537°.|Tốc độ theo hướng Đông là 500 cos α = √(500² − 100²) = 200√6.',
+    'Mũi lệch 11,5° về Nam. Tốc độ thực xấp xỉ 489,9 km/h nên điền 490. Giá trị này nhỏ hơn 500 vì phải dành một phần vận tốc để triệt gió.',
+    'Góc giữa gió và vận tốc riêng là 90° + α. Dùng α trong định lí cos cho tổng vectơ sẽ cho kết quả sai.');
+  add('vi','Bài VI','Độ cao an toàn tối thiểu',11,'VD MHH',
+    'A ở (−60; 0; 10), B ở (0; −40; h) với h ≥ 10, đơn vị km. Vận tốc tương ứng là (12; 0; 0) và (0; 9; 0) km/phút.',
+    'Tìm h nhỏ nhất để khoảng cách giữa hai máy bay luôn ít nhất 5 km.',num(['Độ cao h (km)',13]),
+    'Xét mọi t ≥ 0. Hai máy bay bay ngang nên độ chênh cao h − 10 không đổi.',
+    'Tối ưu khoảng cách theo phương ngang trước rồi ghép chênh cao bằng định lí Pythagore.',
+    'd² = (60 − 12t)² + (−40 + 9t)² + (h − 10)² = 225(t − 4,8)² + 16 + (h − 10)².|Khoảng cách ngang nhỏ nhất là 4 km khi t = 4,8. Cần 16 + (h − 10)² ≥ 25.|Suy ra (h − 10)² ≥ 9. Vì h ≥ 10, ta được h ≥ 13.',
+    'Chọn h = 13 km. Lúc gần nhất ta có tam giác vuông 3–4–5, ở các thời điểm khác khoảng cách lớn hơn 5 km.',
+    'Chỉ cần bù phần thiếu theo phương đứng. Ép độ chênh cao luôn bằng 5 km sẽ làm h lớn quá mức cần thiết.');
+  add('vii','Bài VII','Chọn hướng chặn tàu',11,'VD MHH',
+    'Tàu A ở (30; 40) km, chạy với vận tốc (10; 0) km/h. Cùng lúc, từ O, tàu B có thể chọn một hướng cố định rồi chạy thẳng với tốc độ 20 km/h.',
+    'Để gặp A sớm nhất, B cần đi bao lâu (giờ, làm tròn đến 0,01) và lệch bao nhiêu độ về Bắc so với hướng Đông (làm tròn đến 0,1°)?',
+    num(['Thời gian (giờ)',4.06],['Góc (°)',29.6]),
+    'Gọi t > 0 là thời gian gặp nhau tính bằng giờ. Chạy thẳng tới điểm hẹn sẽ cho đường đi ngắn nhất.',
+    'Sau t giờ, A ở M(30 + 10t; 40). B đi tối đa 20t km. Thời điểm đầu tiên có thể gặp là lúc OM = 20t.',
+    'Bình phương ta có (30 + 10t)² + 40² = (20t)², hay 3t² − 6t − 25 = 0.|Nghiệm dương t = 1 + √(28/3) ≈ 4,05505. Trước thời điểm này, OM > 20t.|Điểm gặp M ≈ (70,55; 40). Góc cần tìm là arctan(40/(30 + 10t)) ≈ 29,552°.',
+    'B chạy khoảng 4,06 giờ về hướng chếch Bắc 29,6°. Khi ấy OM ≈ 81,10 km, đúng bằng 20t.',
+    'Nếu viết vận tốc B = (a; b) thì √(a² + b²) = 20. Chỉ độ dài quãng đường mới bằng 20t. Giữ t chính xác để tính góc.');
+  group = 'Hình học không gian';
+  add('chop','Câu 6 · Hình','Chóp có AN vuông góc CM',12,'VD GQ',
+    'Hình chóp S.ABC có đáy là tam giác đều cạnh 1 và SA ⟂ (ABC). Hai điểm M, N lần lượt thuộc SB, SC, với SM = 3MB, NC = 2NS và AN ⟂ CM.',
+    'Tính thể tích khối chóp S.ABC, làm tròn đến hàng phần trăm.',num(['Thể tích',0.16]),
+    'Chọn A làm gốc. Đặt b, c, s lần lượt là các vectơ AB, AC, AS. Gọi h = SA > 0. Khi đó b·c = cos 60° = 1/2, s·b = s·c = 0.',
+    'Đưa các vectơ về cùng gốc A để tích vô hướng tự triệt các số hạng có s·b và s·c. Chú ý N gần S hơn C.',
+    'SM/SB = 3/4 nên vectơ AM bằng s/4 + 3b/4. SN/SC = 1/3 nên vectơ AN bằng 2s/3 + c/3.|Vectơ CM bằng s/4 + 3b/4 − c. Vì AN ⟂ CM nên (2s/3 + c/3)·(s/4 + 3b/4 − c) = 0.|Khai triển được h²/6 + 1/8 − 1/3 = 0. Suy ra h² = 5/4, h = √5/2.|Diện tích đáy bằng √3/4. V = (1/3)(√3/4)(√5/2) = √15/24.',
+    'Thể tích xấp xỉ 0,16137 nên điền 0,16. Thay h² = 5/4 vào h²/6 − 5/24 được 0.',
+    'SM = 3MB nghĩa là trên bốn phần từ S đến B, M ở vạch thứ ba. Đường AN và CM có thể vuông góc dù không cắt nhau.');
+  add('day','Dây treo','Bốn dây nâng thùng hàng',12,'VD MHH',
+    'Bài khôi phục từ hình và phần nháp. Thùng hàng nặng 80 kN được giữ cân bằng bởi bốn dây đối xứng, lực căng bằng nhau. Mỗi dây hợp với phương ngang góc 45°.',
+    'Tính lực căng mỗi dây theo kN, làm tròn đến 0,1 kN.',num(['Lực căng (kN)',28.3]),
+    'Gọi F > 0 là độ lớn lực căng của mỗi dây. Xét trạng thái cân bằng, các thành phần ngang triệt tiêu từng cặp.',
+    'Chiếu bốn lực căng lên phương thẳng đứng. Trọng lượng chỉ cân bằng tổng các hình chiếu này.',
+    'Thành phần thẳng đứng của một lực là F sin 45°.|Từ 4F sin 45° = 80 suy ra F = 20√2 kN.',
+    'Mỗi dây chịu khoảng 28,3 kN. Mỗi hình chiếu đứng bằng 20 kN, bốn hình chiếu cộng lại đúng 80 kN.',
+    '20 kN chỉ là thành phần thẳng đứng. Ảnh bị cắt mất phần chữ của bài này, nên lời giải áp dụng cho các giả thiết ghi trên đây.');
+  group = 'Luyện thêm ngoài ảnh';
+  function frame(id, ref, a, b, c, sum, ans) {
+    add(id,ref,'Tổng bốn khoảng cách · ' + a + '–' + b + '–' + c,null,'VD TD',
+      'Tứ diện ABCD có AB = CD = ' + a + ', AC = BD = ' + b + ', AD = BC = ' + c + ' (cm). M di động trong tứ diện.',
+      'Tìm giá trị nhỏ nhất của MA + MB + MC + MD theo cm, làm tròn đến hàng đơn vị.',num(['Tổng nhỏ nhất (cm)',ans]),
+      'Gọi G là trọng tâm tứ diện. Kí hiệu uₓ là vectơ GX, với X lần lượt là A, B, C, D. Khi đó tổng bốn uₓ bằng vectơ không.',
+      'Chứng minh GA = GB = GC = GD bằng tổng bình phương. Sau đó chiếu từng vectơ MX lên hướng GX để tìm cận dưới của tổng độ dài.',
+      'Với mỗi X, khai triển tổng XY² theo bốn đỉnh Y được 4GX² + ΣGY² vì Σuᵧ = 0. Vế trái luôn bằng ' + sum + ' do ba cạnh qua mỗi đỉnh có cùng bộ độ dài.|Do đó bốn khoảng cách GX bằng cùng một số R và 8R² = ' + sum + '.|Đặt m là vectơ GM. Từ bất đẳng thức tích vô hướng, MX ≥ (uₓ − m)·uₓ/R = R − m·uₓ/R.|Cộng bốn bất đẳng thức thu được ΣMX ≥ 4R. Khi M = G, cả bốn dấu bằng cùng xảy ra.',
+      'Giá trị nhỏ nhất bằng 4R = √' + 2*sum + ' ≈ ' + ans + ' cm. G nằm trong tứ diện nên đạt được cận dưới.',
+      'Trọng tâm luôn cực tiểu hoá tổng bình phương. Với tổng độ dài, cần chứng minh riêng. Điểm mấu chốt ở đây là bốn khoảng cách từ G tới các đỉnh bằng nhau.');
+  }
+  frame('khung','Mở rộng 1',40,50,60,7700,124);
+  frame('khung2','Mở rộng 2',50,60,70,11000,148);
+  add('goc','Mở rộng 3','Sáu tích vô hướng',null,'VD TD',
+    'Bốn vectơ đơn vị trong không gian có cùng gốc. Gọi α là góc nhỏ nhất trong sáu góc tạo bởi từng cặp vectơ.',
+    'Giá trị lớn nhất có thể có của α là bao nhiêu? Làm tròn đến độ.',num(['Góc (°)',109]),
+    'Gọi S là tổng sáu tích vô hướng của các cặp khác nhau. Mỗi tích bằng cosin của góc tương ứng.',
+    'Bình phương độ dài tổng bốn vectơ. So sánh số lớn nhất trong sáu tích với trung bình cộng của chúng.',
+    'Bình phương độ dài tổng bốn vectơ là 4 + 2S ≥ 0 nên S ≥ −2.|Có ít nhất một tích ≥ −2/6 = −1/3. Nếu cả sáu đều nhỏ hơn −1/3, tổng sẽ nhỏ hơn −2, mâu thuẫn.|Do cos giảm trên [0°; 180°], có một góc ≤ arccos(−1/3). Vì α nhỏ nhất nên α cũng không vượt quá cận ấy.|Chia từng vectơ (1; 1; 1), (1; −1; −1), (−1; 1; −1), (−1; −1; 1) cho √3. Cả sáu tích đều bằng −1/3.',
+    'Bốn hướng tới các đỉnh một tứ diện đều đạt cận trên. Góc nhỏ nhất khi đó là arccos(−1/3) ≈ 109,4712°. Làm tròn trực tiếp đến độ được 109°.',
+    'Trung bình cộng chỉ đảm bảo có ít nhất một tích đạt hoặc vượt mức đó. Muốn kết luận cực đại còn phải dựng cấu hình đạt dấu bằng.');
+  window.VectorBank = {photos, questions};
+})();

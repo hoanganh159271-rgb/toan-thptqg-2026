@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06776c">
+  <title>Vectơ và hình học không gian · Toán 12</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/study.css">
+  <link rel="stylesheet" href="./lab.css">
+</head>
+<body class="study vectors">
+  <header class="mast">
+    <div class="shell">
+      <a class="logo" href="../index.html" aria-label="Toán 12 · Về trang chủ"><span class="mark">∫</span>Toán 12</a>
+      <span class="back">Vectơ và hình học không gian</span>
+      <div class="bar-tools">
+        <div id="score"><span id="done"></span><progress id="progress" value="0" max="35" aria-label="Số bài đã làm đúng"></progress></div>
+        <button data-theme-toggle aria-label="Đổi giao diện"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell layout">
+    <div id="rail">
+      <aside id="panel" aria-label="Chọn bài">
+        <div class="spread">
+          <h2>Danh sách bài</h2>
+          <button id="gallery" class="text-link" data-icon="folder">13 phiếu</button>
+          <button id="dismiss" class="small-icon mobile" data-icon="close" aria-label="Đóng danh sách"></button>
+        </div>
+        <label class="search" data-icon="search"><input type="search" id="search" placeholder="Tìm câu, dạng bài…" aria-label="Tìm theo tên, dạng hoặc số câu"></label>
+        <div class="filters" aria-label="Lọc bài">
+          <button data-status="all" aria-pressed="true">Tất cả</button>
+          <button data-status="new" aria-pressed="false">Chưa làm</button>
+          <button data-status="wrong" aria-pressed="false">Câu sai</button>
+        </div>
+        <nav id="list" aria-label="Bài tập theo nhóm"></nav>
+      </aside>
+    </div>
+    <div id="desk">
+      <div class="spread tool-row">
+        <button id="menu" class="btn btn-sm mobile" data-icon="list">Chọn bài</button>
+        <span id="category" class="eyebrow"></span>
+        <div class="steps">
+          <button class="small-icon" id="prev" aria-label="Bài trước" data-icon="back"></button>
+          <span id="counter"></span>
+          <button class="small-icon" id="next" aria-label="Bài tiếp" data-icon="next"></button>
+        </div>
+      </div>
+      <h1 id="title" tabindex="-1">Vectơ và hình học không gian</h1>
+      <noscript>Hãy bật JavaScript để xem các bài tập và mô phỏng.</noscript>
+      <p id="warning" hidden role="alert">Không lưu được tiến độ trên thiết bị. Bạn vẫn có thể luyện trong phiên này.</p>
+      <div id="work">
+        <section class="card" id="paper" aria-label="Đề bài và câu trả lời">
+          <div class="spread">
+            <div class="tags"><strong id="ref"></strong><span id="difficulty"></span></div>
+            <button class="text-link" id="photo" data-icon="book">Xem phiếu</button>
+          </div>
+          <div class="prose">
+            <p id="given"></p>
+            <p id="ask"></p>
+          </div>
+          <form id="quiz" novalidate></form>
+          <div id="feedback" role="status"></div>
+          <div class="assist">
+            <button id="hint" class="text-link" data-icon="bulb" aria-expanded="false" aria-controls="nudge">Gợi ý</button>
+            <button id="explain" class="text-link" data-icon="book" aria-expanded="false" aria-controls="solution">Xem lời giải</button>
+            <button id="again" hidden class="text-link" data-icon="reset">Làm lại</button>
+          </div>
+          <p id="nudge" hidden></p>
+          <section id="solution" hidden aria-label="Lời giải sáu bước"></section>
+          <details id="log" hidden>
+            <summary>Ghi vào nhật ký lỗi</summary>
+            <div class="actions"><select id="reason" aria-label="Nhóm lỗi"></select><button class="btn btn-sm" id="saveError">Lưu lỗi</button></div>
+          </details>
+          <div class="spread foot">
+            <button id="toVis" class="text-link stack" data-icon="plot">Xem mô phỏng</button>
+            <span id="last"></span>
+            <button class="text-link" id="advance">Bài tiếp <span data-icon="next"></span></button>
+          </div>
+        </section>
+        <section class="card" id="visual" aria-label="Minh hoạ tương tác">
+          <div class="spread fig-head">
+            <h2 id="figureName"></h2>
+            <div class="actions">
+              <button id="switch" class="btn btn-sm">Xem 3D</button>
+              <button id="expand" class="small-icon" data-icon="expand" aria-label="Phóng to mô phỏng"></button>
+            </div>
+          </div>
+          <canvas id="graph" aria-describedby="note" role="img"></canvas>
+          <div id="metrics"></div>
+          <div id="controls"></div>
+          <div class="actions playback">
+            <button class="btn btn-primary btn-sm" id="play"></button>
+            <button id="reset" class="btn btn-sm" data-icon="reset">Đặt lại</button>
+            <div id="stops" class="actions"></div>
+          </div>
+          <p id="note"></p>
+        </section>
+      </div>
+      <p id="credit"></p>
+    </div>
+  </main>
+  <dialog id="chooser" aria-label="Danh sách bài"></dialog>
+  <dialog id="wide" aria-label="Mô phỏng phóng to"></dialog>
+  <dialog id="viewer" aria-labelledby="imageTitle">
+    <div class="spread viewer-bar">
+      <h2 id="imageTitle">Phiếu ôn tập</h2>
+      <button class="small-icon" id="closePic" aria-label="Đóng phiếu" data-icon="close"></button>
+    </div>
+    <div class="spread browse">
+      <button class="small-icon" id="before" aria-label="Phiếu trước" data-icon="back"></button>
+      <select id="picker" aria-label="Chọn phiếu ôn tập"></select>
+      <button class="small-icon" id="after" aria-label="Phiếu tiếp" data-icon="next"></button>
+    </div>
+    <div id="sheet"></div>
+  </dialog>
+  <script src="../assets/common.js"></script>
+  <script src="../assets/study.js"></script>
+  <script src="./bank.js"></script>
+  <script src="./models.js"></script>
+  <script src="./draw.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

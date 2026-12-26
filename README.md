@@ -17,3 +17,13 @@ Mở [chuyên đề](https://hoanganh159271-rgb.github.io/toan-thptqg-2026/nguye
 - **Tiến độ** lưu lần trả lời gần nhất và cho phép luyện lại câu sai. Dùng **Dữ liệu** ở trang chủ để xuất hoặc nhập bản sao JSON. Dữ liệu chuyên đề nằm ở trường `calculus` trong kho hiện có và được tính riêng với điểm của ma trận thi thử.
 - **Tham khảo** gồm [Toán 12, tập 2, Chương IV, bài 11–13](https://sachdientu.nxbgd.vn/bg/toan-12?v=v2) và [Chuyên đề nguyên hàm, tích phân và ứng dụng Toán 12 của Phan Nhật Linh](https://toanmath.com/2024/10/chuyen-de-nguyen-ham-tich-phan-va-ung-dung-toan-12-phan-nhat-linh.html). Ví dụ và câu hỏi được biên soạn riêng cho chuyên đề.
 - Chạy `node tests/verify_calculus.cjs` để kiểm tra dữ liệu và tính lại 38 đáp số. Chạy `python luyen_tap/verify_de_mau.py` để kiểm tra các bộ đề có sẵn và điều kiện ngoại tuyến.
+
+## Vectơ và hình học không gian
+
+Chọn [Mở chuyên đề](https://hoanganh159271-rgb.github.io/toan-thptqg-2026/vecto/index.html) trên trang chủ. Có 13 phiếu được gõ lại và vẽ hình theo ảnh. Trong 35 bài, 31 bài có dữ kiện đọc được, 1 bài lực căng khôi phục giả thiết từ hình và nháp, 3 bài tứ diện và góc để luyện thêm. Mục này không thay đổi ma trận thi thử.
+
+- [Ra đa và dây cung](./vecto/index.html#radar) có mặt cắt và hình 3D. [Ra đa chỉ bật một lúc](./vecto/index.html#iii) có trục thời gian thể hiện hai điều kiện phát hiện.
+- [Hai kiến trên hình lập phương](./vecto/index.html#c25) và [hình chóp](./vecto/index.html#chop) cho phép kéo xoay bằng chuột hoặc cảm ứng và dùng phím mũi tên.
+- Chọn đáp án hoặc nhập tối đa 4 ký tự mỗi ô. Bấm **Gợi ý** để xem bước đầu, **Xem lời giải** sau khi thử làm. Mỗi bài có 6 bước và lưu ý dễ nhầm.
+- Dùng **Chọn bài** trên màn hình nhỏ để tìm kiếm, lọc câu sai hoặc mở danh sách phiếu. Chọn **Ghi vào nhật ký lỗi** khi muốn phân loại một lần làm sai. Tiến độ ở trường `vectors` trong bản sao JSON chung.
+- Chạy `node tests/verify_vectors.cjs` để tính lại các đáp số, kiểm tra mô hình, dữ liệu và khả năng đọc bản sao lưu cũ.

@@ -121,3 +121,21 @@
   .home .shell{width:calc(100% - 20px)}
   .home nav {font-size:.88rem;gap:5px}
 }
+
+.vector-banner{display:flex;align-items:center;gap:22px;background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-sm);padding:17px 26px;margin-bottom:22px}
+.vector-art{width:122px;flex:none;color:var(--accent)}
+.vector-banner h2{font-size:clamp(1.25rem,2.2vw,1.65rem);letter-spacing:-.035em}
+.vector-banner p{margin:4px 0 0;color:var(--ink-muted);font-size:.96rem}
+.vector-links{display:flex;align-items:center;gap:7px 17px;flex-wrap:wrap;margin-top:6px}
+.vector-links a{color:var(--accent);font-size:.93rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border-strong)}
+.vector-links a:hover{text-decoration-color:var(--accent)}
+.vector-banner .btn{margin-left:auto;flex:none;min-height:46px}
+@media(max-width:880px){.vector-art{width:88px}.vector-banner{gap:16px;padding:16px}}
+@media(max-width:760px){
+  .vector-banner{margin-bottom:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;padding:17px}
+  .vector-banner div{grid-column:1/-1;grid-row:1}
+  .vector-banner .btn{margin:0;grid-column:1;grid-row:2;justify-self:start;padding:8px 16px}
+  .vector-art{width:74px;grid-column:2;grid-row:2}
+  .vector-links{gap:5px 14px;margin-top:10px}.vector-links a{font-size:.91rem}
+  .vector-banner p{font-size:.91rem}
+}
